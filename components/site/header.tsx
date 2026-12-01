@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { AccountMenu } from "./account-menu";
@@ -24,7 +24,6 @@ export const NAV_LINKS = [
  * Pages without `overlay` get top padding from `.page-offset`.
  */
 export function Header({ overlay = false }: { overlay?: boolean }) {
-  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -49,29 +48,9 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       >
         <div className="container-site grid h-16 grid-cols-[1fr_auto_1fr] items-center md:h-[4.5rem]">
           <Logo />
-          <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
-            {NAV_LINKS.map((l) => {
-              const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative text-[15px] transition-colors",
-                    transparent
-                      ? "text-pond-ink/80 hover:text-pond-ink"
-                      : "text-pond-ink/80 hover:text-pond-ink",
-                    active && "text-pond-ink",
-                    "after:absolute after:inset-x-0 after:-bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 motion-reduce:after:transition-none",
-                    active && "after:scale-x-100",
-                  )}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <Suspense fallback={<NavLinks pathname="" />}>
+            <ActiveNavLinks />
+          </Suspense>
           <div className="hidden items-center justify-end gap-5 md:flex">
             <AccountMenu />
           </div>
@@ -82,5 +61,36 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       </header>
       {overlay ? null : <div aria-hidden="true" className="h-16 md:h-[4.5rem]" />}
     </>
+  );
+}
+
+function ActiveNavLinks() {
+  const pathname = usePathname();
+  return <NavLinks pathname={pathname} />;
+}
+
+function NavLinks({ pathname }: { pathname: string }) {
+  return (
+    <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+      {NAV_LINKS.map((l) => {
+        const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "relative text-[15px] transition-colors",
+              "text-pond-ink/80 hover:text-pond-ink",
+              active && "text-pond-ink",
+              "after:absolute after:inset-x-0 after:-bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 motion-reduce:after:transition-none",
+              active && "after:scale-x-100",
+            )}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

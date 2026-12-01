@@ -50,12 +50,25 @@ export function toListingView(l: SeedListing): ListingView {
   };
 }
 
-export function allListings(extra: SeedListing[] = []): ListingView[] {
-  return [...SEED_LISTINGS, ...extra].map(toListingView);
+type ExtraListing = SeedListing & { status?: "active" | "paused" };
+
+/**
+ * Seed listings plus the user's own (from the store). A store copy with the
+ * same slug replaces the seed copy (edits), and paused copies are hidden.
+ */
+function mergeListings(extra: ExtraListing[]): SeedListing[] {
+  const bySlug = new Map<string, ExtraListing>();
+  for (const l of SEED_LISTINGS) bySlug.set(l.slug, l);
+  for (const l of extra) bySlug.set(l.slug, l);
+  return [...bySlug.values()].filter((l) => l.status !== "paused");
 }
 
-export function getListing(slug: string, extra: SeedListing[] = []): ListingView | undefined {
-  const l = [...SEED_LISTINGS, ...extra].find((x) => x.slug === slug);
+export function allListings(extra: ExtraListing[] = []): ListingView[] {
+  return mergeListings(extra).map(toListingView);
+}
+
+export function getListing(slug: string, extra: ExtraListing[] = []): ListingView | undefined {
+  const l = mergeListings(extra).find((x) => x.slug === slug);
   return l ? toListingView(l) : undefined;
 }
 
@@ -98,7 +111,7 @@ export type ListingFilters = {
 };
 
 /** Filter and sort listings. Pure; used by the search page and city pages. */
-export function searchListings(filters: ListingFilters, extra: SeedListing[] = []): ListingView[] {
+export function searchListings(filters: ListingFilters, extra: ExtraListing[] = []): ListingView[] {
   let items = allListings(extra);
   if (filters.city) items = items.filter((l) => l.citySlug === filters.city);
   if (filters.from) items = items.filter((l) => l.availableFrom <= (filters.from as string));

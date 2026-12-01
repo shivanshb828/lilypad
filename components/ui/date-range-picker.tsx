@@ -77,7 +77,7 @@ export function DateRangePicker({
             onSelect={(r) => {
               setInternal(r);
               onChange?.(r);
-              if (r?.from && r.to) setOpen(false);
+              if (r?.from && r.to && r.to.getTime() !== r.from.getTime()) setOpen(false);
             }}
           />
         </Popover.Content>
