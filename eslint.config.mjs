@@ -26,6 +26,7 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "db/migrations/**",
+    "public/**",
     ".context/**",
   ]),
 ]);

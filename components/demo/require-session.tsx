@@ -6,7 +6,7 @@ import { useDemoHydrated, useDemoStore, type DemoRole, type DemoSession } from "
 import { buttonClassName } from "@/components/ui/button";
 
 /**
- * Client-side gate for demo pages that need a signed-in user. Renders a
+ * Client-side gate for pages that need a signed-in user. Renders a
  * sign-in prompt instead of the children when there is no session (or the
  * wrong role). Replace with the server session check when auth lands.
  */
@@ -34,8 +34,7 @@ export function RequireSession({
             : "Sign in to continue."}
         </h1>
         <p className="mt-3 max-w-md text-muted">
-          This is a demo. Pick any role on the sign-in page and you are in; nothing is sent
-          anywhere.
+          Sign in with your email to pick up where you left off.
         </p>
         <Link
           href={`/login?next=${encodeURIComponent(next)}${roles?.[0] ? `&role=${roles[0]}` : ""}`}
