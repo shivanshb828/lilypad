@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { buttonClassName } from "@/components/ui/button";
 import { MobileNav } from "./mobile-nav";
+import { AccountMenu } from "./account-menu";
 
 export const NAV_LINKS = [
   { href: "/search", label: "Find housing" },
@@ -41,26 +41,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           ))}
         </nav>
         <div className="hidden items-center gap-5 md:flex">
-          <Link
-            href="/login"
-            className={
-              overlay
-                ? "text-[15px] text-white/90 hover:underline"
-                : "text-[15px] text-pond-ink hover:underline"
-            }
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/login"
-            className={buttonClassName(
-              overlay ? "secondary" : "primary",
-              "sm",
-              overlay ? "border-white text-white hover:bg-white hover:text-pond-ink" : undefined,
-            )}
-          >
-            Get started
-          </Link>
+          <AccountMenu inverted={overlay} />
         </div>
         <MobileNav inverted={overlay} />
       </div>

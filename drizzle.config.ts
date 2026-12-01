@@ -7,7 +7,12 @@ export default defineConfig({
   dialect: "postgresql",
   dbCredentials: {
     // Use the direct (non-pooled, port 5432) Supabase connection for migrations.
-    url: process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL ?? "",
+    url:
+      process.env.DATABASE_URL_DIRECT ??
+      process.env.POSTGRES_URL_NON_POOLING ??
+      process.env.DATABASE_URL ??
+      process.env.POSTGRES_URL ??
+      "",
   },
   schemaFilter: ["public"],
   verbose: true,

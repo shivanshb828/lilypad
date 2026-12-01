@@ -16,7 +16,15 @@ export async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  if (!user && PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  // Demo mode: with no Supabase configured, sessions live in the browser
+  // (lib/demo/store) and pages gate themselves. Skip the server redirect.
+  const authConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+
+  if (
+    authConfigured &&
+    !user &&
+    PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  ) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);

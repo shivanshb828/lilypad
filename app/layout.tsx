@@ -3,6 +3,7 @@ import { Fraunces, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { PageTransition, SmoothScroll } from "@/components/motion";
 import { ToastProvider } from "@/components/ui/toast";
+import { DemoBanner } from "@/components/demo/demo-banner";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-svh flex-col">
         <SmoothScroll>
           <ToastProvider>
+            <DemoBanner />
             <PageTransition>{children}</PageTransition>
           </ToastProvider>
         </SmoothScroll>

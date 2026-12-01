@@ -4,6 +4,18 @@ Verified housing marketplace for interns and students. Interns find safe, verifi
 
 Read `docs/PRD.md` for scope, `docs/payments.md` and `docs/matching.md` for the two hard subsystems, and `docs/ROADMAP.md` for who builds what. Agent definitions live in `.claude/agents/`.
 
+## Demo mode (current MVP)
+
+The deployed MVP runs with no database, auth, Stripe, or Mapbox token. Rules:
+
+- Reads come from `db/seed/data` through the pure accessors in `lib/demo/data.ts` (`allListings`, `searchListings`, `getListing`, `allPonds`, `getPond`, `getUser`, `getCompany`).
+- The user's own changes (sign-in, saved listings, bookings, created listings, pond membership, messages, preferences, invites) live in `lib/demo/store.ts` (`useDemoStore()`, `demo.*` actions, localStorage only). Do not add new top-level fields to the store without checking with the orchestrator; prefer the existing fields.
+- Pages that need a user wrap their content in `<RequireSession roles={[...]} next="/path">` from `components/demo/require-session.tsx`. Sign-in is at `/login` and sets a `DemoSession` for any role.
+- Maps use `react-map-gl/maplibre` with the keyless OpenFreeMap style `https://tiles.openfreemap.org/styles/positron`. No Mapbox token needed.
+- Fee math still goes through `lib/payments/fees.ts`; matching through `lib/matching`. Keep the "payment protection" wording; never "escrow".
+- Every page still has to meet the design rules and the definition of done below (unit tests for logic, a Playwright test per flow, reduced motion, keyboard, no emojis). "Demo" means no backend, not lower quality.
+- When the backend lands, swap `useDemoStore` for server data and `demo.*` for server actions; keep the components.
+
 ## Commands
 
 ```bash

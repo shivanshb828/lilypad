@@ -12,7 +12,7 @@ export default function HomePage() {
     (a, b) => a.sortOrder - b.sortOrder,
   );
   return (
-    <>
+    <div className="relative">
       <Header overlay />
       <main id="main">
         <Hero cities={cities} />
@@ -22,6 +22,6 @@ export default function HomePage() {
         <HostsSection />
         <EmployersCta />
       </main>
-    </>
+    </div>
   );
 }
