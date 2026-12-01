@@ -42,7 +42,7 @@ export function InvitesTab({
       </div>
 
       {invites.length > 0 ? (
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-6 hidden overflow-x-auto md:block">
           <table
             className="w-full min-w-[56rem] border-collapse text-sm"
             data-testid="invites-table"
@@ -117,6 +117,68 @@ export function InvitesTab({
             </tbody>
           </table>
         </div>
+      ) : null}
+
+      {invites.length > 0 ? (
+        <ul
+          className="mt-6 divide-y divide-border border-y border-border md:hidden"
+          data-testid="invites-list"
+        >
+          {invites.map((i) => {
+            const s = STATUS[i.status];
+            return (
+              <li key={i.code} className="py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 font-medium break-words text-pond-ink">{i.email}</p>
+                  <Tag tone={s.tone} className="shrink-0">
+                    {s.label}
+                  </Tag>
+                </div>
+                <p className="mt-1 text-sm text-muted">
+                  {i.cohort || "No cohort"}. {i.officeName ?? "Office unassigned"}.
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {i.startDate && i.endDate
+                    ? formatDateRange(i.startDate, i.endDate)
+                    : "Dates to confirm"}
+                  . Stipend {formatCents(i.stipendCents)}.
+                </p>
+                {i.status === "pending" ? (
+                  <div className="mt-2 flex gap-5">
+                    <Button
+                      variant="link"
+                      size="sm"
+                      onClick={() =>
+                        toast({
+                          title: "Invite resent",
+                          description: `A new link went to ${i.email}. The earlier link keeps working until they accept.`,
+                        })
+                      }
+                    >
+                      Resend
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="text-lotus-deep"
+                      onClick={() => {
+                        onRevoke(i.email);
+                        toast({
+                          title: "Invite revoked",
+                          description: `${i.email} can no longer use the link, and the pledged stipend is cancelled.`,
+                        });
+                      }}
+                    >
+                      Revoke
+                    </Button>
+                  </div>
+                ) : i.status === "accepted" ? (
+                  <p className="mt-2 text-caption text-muted">Verified; removal needs an admin</p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       ) : null}
 
       {example ? (

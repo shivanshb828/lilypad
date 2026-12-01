@@ -13,7 +13,7 @@ export function RentSchedule({
   titles: Map<string, string>;
 }) {
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-8 [&>*]:min-w-0">
       {bookings.map((b) => (
         <section
           key={b.id}
@@ -25,7 +25,7 @@ export function RentSchedule({
             </h3>
           ) : null}
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[36rem] border-collapse text-sm">
+            <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border text-left">
                   <th scope="col" className="eyebrow py-2 pr-4 font-medium">

@@ -43,8 +43,8 @@ export function PayoutsTab({
   for (const l of lines) byBooking.set(l.bookingId, [...(byBooking.get(l.bookingId) ?? []), l]);
 
   return (
-    <div className="grid gap-10 md:grid-cols-12">
-      <div className="md:col-span-7">
+    <div className="grid gap-10 md:grid-cols-12 [&>*]:min-w-0">
+      <div className="overflow-x-auto md:col-span-7">
         {lines.length === 0 ? (
           <EmptyState
             eyebrow="No payouts yet"
@@ -52,7 +52,7 @@ export function PayoutsTab({
             body="Once you accept a request and the tenant pays, the deposit and first month show here as held, with the date they release to you."
           />
         ) : (
-          <div className="grid gap-8">
+          <div className="grid gap-8 [&>*]:min-w-0">
             {[...byBooking.entries()].map(([bookingId, items]) => (
               <section
                 key={bookingId}

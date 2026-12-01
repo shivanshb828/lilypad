@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { LoginFlow } from "@/components/auth/login-flow";
@@ -11,9 +11,11 @@ export default function LoginPage() {
     <>
       <Header />
       <main id="main" className="container-site flex-1 py-16 md:py-24">
-        <Suspense fallback={<div className="min-h-[50svh]" aria-busy="true" />}>
-          <LoginFlow />
-        </Suspense>
+        <ViewTransition default="none">
+          <Suspense fallback={<div className="min-h-[50svh]" aria-busy="true" />}>
+            <LoginFlow />
+          </Suspense>
+        </ViewTransition>
       </main>
       <Footer />
     </>

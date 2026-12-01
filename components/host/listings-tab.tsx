@@ -64,7 +64,7 @@ export function ListingsTab({ listings }: { listings: HostListingRow[] }) {
       </div>
 
       <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[44rem] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-border text-left">
               <th scope="col" className="eyebrow py-3 pr-4 font-medium">

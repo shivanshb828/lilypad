@@ -57,7 +57,7 @@ export function StipendsTab({
           body="Invite interns first; each invite carries a stipend amount you can change."
         />
       ) : (
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-6 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <thead>
               <tr className="text-left">
@@ -119,6 +119,37 @@ export function StipendsTab({
           </table>
         </div>
       )}
+
+      {live.length > 0 ? (
+        <ul className="mt-6 divide-y divide-border border-y border-border md:hidden">
+          {live.map((i) => {
+            const funded = i.status === "accepted";
+            const applied = funded && i.placement === "housed" ? i.stipendCents : 0;
+            return (
+              <li key={i.code} className="py-4">
+                <p className="font-medium break-words text-pond-ink">{i.email}</p>
+                <p className="mt-1 text-sm text-muted">{i.cohort || "No cohort"}</p>
+                <dl className="mt-2 grid grid-cols-3 gap-3 text-sm">
+                  <div>
+                    <dt className="text-caption text-muted">Pledged</dt>
+                    <dd className="tabular-nums">{formatCents(i.stipendCents)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-caption text-muted">Applied</dt>
+                    <dd className="tabular-nums">{formatCents(applied)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-caption text-muted">Remaining</dt>
+                    <dd className="tabular-nums">
+                      {funded ? formatCents(i.stipendCents - applied) : "Not funded"}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
 
       <Modal
         open={open}

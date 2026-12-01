@@ -152,7 +152,9 @@ export function ListingForm({ session, mode, existing, initialValues }: ListingF
           void next();
         }
       }}
-      className="grid gap-10"
+      // min-w-0: grid items default to min-width:auto, so a nowrap child (the photo order
+      // list) would otherwise widen the page on phones instead of truncating.
+      className="grid gap-10 [&>*]:min-w-0"
     >
       <Stepper steps={LISTING_STEPS.map((s) => s.label)} current={stepIndex} />
 

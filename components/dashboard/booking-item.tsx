@@ -212,10 +212,7 @@ export function BookingItem({
         }}
         title="Open a dispute"
         description="Funds stay held while an admin reviews. Nothing moves until it is resolved."
-        // animate-none: the Modal's pop-in keyframes also translate(-50%,-50%), which stacks on
-        // the Tailwind translate utilities and pushes tall dialogs above the viewport. See
-        // .context/requests/host-agent.md; drop this once the Modal keyframes only scale.
-        className="max-h-[calc(100svh-2rem)] overflow-y-auto data-[state=open]:animate-none!"
+        className="max-h-[calc(100svh-2rem)] overflow-y-auto"
         footer={
           <>
             <Button variant="secondary" onClick={() => setDisputeOpen(false)}>

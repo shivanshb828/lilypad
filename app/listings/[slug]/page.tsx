@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { ListingDetail } from "@/components/listings/listing-detail";
@@ -30,9 +30,11 @@ export default function ListingPage({ params }: PageProps<"/listings/[slug]">) {
     <>
       <Header />
       <main id="main" className="flex-1">
-        <Suspense fallback={<div className="min-h-[60svh]" aria-busy="true" />}>
-          <ListingRoute params={params} />
-        </Suspense>
+        <ViewTransition default="none">
+          <Suspense fallback={<div className="min-h-[60svh]" aria-busy="true" />}>
+            <ListingRoute params={params} />
+          </Suspense>
+        </ViewTransition>
       </main>
       <Footer />
     </>

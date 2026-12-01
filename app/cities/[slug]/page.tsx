@@ -13,6 +13,13 @@ import { SEED_CITIES, type SeedCity } from "@/db/seed/data";
 
 const CITIES = [...SEED_CITIES].sort((a, b) => a.sortOrder - b.sortOrder);
 
+/**
+ * Every city is prerendered from SEED_CITIES. For a slug that is not in the
+ * seed, this makes the first request wait for the full render instead of
+ * serving the fallback shell, so notFound() produces a real 404 status.
+ */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return CITIES.map((c) => ({ slug: c.slug }));
 }

@@ -9,13 +9,14 @@ import { usePrefersReducedMotion } from "@/components/motion";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getCity, launchCities, searchListings, type ListingFilters } from "@/lib/demo/data";
-import { useDemoStore } from "@/lib/demo/store";
+import { useDemoHydrated, useDemoStore } from "@/lib/demo/store";
 import { countInBounds, maskedPoint, type Bounds, type MapPin } from "@/lib/search/geo";
 import { countActiveFilters, parseSearchParams, searchHref } from "@/lib/search/params";
 import { cn } from "@/lib/utils";
 import { FilterBar } from "./filter-bar";
 import { ResultsGrid, resultDomId } from "./results-grid";
 import type { FilterPatch } from "./filter-fields";
+import { useIsDesktop } from "./use-is-desktop";
 
 const US_CENTER = { lat: 37.5, lng: -105, zoom: 3.4 };
 
@@ -28,6 +29,8 @@ export function SearchPage() {
   const searchParams = useSearchParams();
   const reduced = usePrefersReducedMotion();
   const { createdListings } = useDemoStore();
+  const hydrated = useDemoHydrated();
+  const isDesktop = useIsDesktop();
   const cities = useMemo(() => launchCities(), []);
 
   const filters = useMemo(() => parseSearchParams(searchParams.toString()), [searchParams]);
@@ -137,6 +140,7 @@ export function SearchPage() {
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,44%)]">
         <section
           aria-labelledby="results-heading"
+          aria-busy={!hydrated}
           className={cn("container-site py-8 lg:pr-8", mobileView === "map" && "hidden lg:block")}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -186,12 +190,12 @@ export function SearchPage() {
         </section>
 
         <aside className="hidden lg:sticky lg:top-20 lg:block lg:h-[calc(100svh-5rem)] lg:border-l lg:border-border">
-          {map}
+          {isDesktop ? map : null}
         </aside>
       </div>
 
       {/* Mobile map view */}
-      {mobileView === "map" ? (
+      {!isDesktop && mobileView === "map" ? (
         <div className="fixed inset-x-0 top-16 bottom-0 z-20 lg:hidden" data-testid="mobile-map">
           {map}
         </div>

@@ -40,7 +40,7 @@ export function PhotosStep({ form }: StepProps) {
         const full = selected.length >= MAX_PHOTOS;
 
         return (
-          <div className="grid gap-6">
+          <div className="grid gap-6 [&>*]:min-w-0">
             <div>
               <p className="text-sm font-medium text-pond-ink">
                 Choose photos

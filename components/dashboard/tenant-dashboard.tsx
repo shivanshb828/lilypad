@@ -43,7 +43,7 @@ function TenantDashboardBody({ session }: { session: DemoSession }) {
   const firstName = session.fullName.split(" ")[0] ?? session.fullName;
 
   return (
-    <div className="grid gap-16">
+    <div className="grid gap-16 [&>*]:min-w-0">
       <div>
         <p className="eyebrow">Your dashboard</p>
         <h1 className="mt-2 font-display text-display-lg">

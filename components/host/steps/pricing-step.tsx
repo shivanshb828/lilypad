@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller } from "react-hook-form";
+import { useSyncExternalStore } from "react";
 import { format, parseISO } from "date-fns";
 import { Checkbox, DateRangePicker, Field, Input } from "@/components/ui";
 import { discountPercent, formatCents } from "@/lib/format";
@@ -9,12 +10,27 @@ import { dollarsToCents } from "@/lib/host/listing-form";
 import { cn } from "@/lib/utils";
 import { asNullableNumber, asNumber, type StepProps } from "./types";
 
+const NARROW = "(max-width: 639px)";
+function subscribeNarrow(cb: () => void) {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+function useIsNarrow() {
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+
 function toDate(iso: string | undefined) {
   return iso ? parseISO(iso) : undefined;
 }
 
 export function PricingStep({ form }: StepProps) {
   const { register, control, formState, watch, setValue, getValues } = form;
+  const narrow = useIsNarrow();
   const e = formState.errors;
   const original = watch("originalPriceDollars");
   const price = watch("priceDollars");
@@ -110,7 +126,7 @@ export function PricingStep({ form }: StepProps) {
         >
           {(c) => (
             <div className="flex gap-3">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <span
                   className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-moss-500"
                   aria-hidden="true"
@@ -130,7 +146,7 @@ export function PricingStep({ form }: StepProps) {
               {!depositMatchesRent && price > 0 ? (
                 <button
                   type="button"
-                  className="shrink-0 text-sm text-water-iris underline-offset-4 hover:underline"
+                  className="text-left text-sm text-water-iris underline-offset-4 hover:underline"
                   onClick={() =>
                     setValue("depositDollars", price, { shouldDirty: true, shouldValidate: true })
                   }
@@ -169,6 +185,7 @@ export function PricingStep({ form }: StepProps) {
             aria-describedby={c["aria-describedby"]}
             aria-invalid={c["aria-invalid"]}
             value={{ from: toDate(from), to: toDate(to) }}
+            numberOfMonths={narrow ? 1 : 2}
             placeholder="Pick first and last day"
             onChange={(range) => {
               setValue("availableFrom", range?.from ? format(range.from, "yyyy-MM-dd") : "", {

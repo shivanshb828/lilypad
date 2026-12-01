@@ -47,7 +47,7 @@ function HostDashboardBody({ session }: { session: DemoSession }) {
   const firstName = session.fullName.split(" ")[0] ?? session.fullName;
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="eyebrow">Host dashboard</p>

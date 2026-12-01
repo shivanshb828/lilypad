@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
 import { BookingFlow } from "@/components/listings/booking-flow";
@@ -18,9 +18,11 @@ export default function BookPage({ params }: { params: Params }) {
     <>
       <Header />
       <main id="main" className="flex-1">
-        <Suspense fallback={<div className="min-h-[60svh]" aria-busy="true" />}>
-          <BookingRoute params={params} />
-        </Suspense>
+        <ViewTransition default="none">
+          <Suspense fallback={<div className="min-h-[60svh]" aria-busy="true" />}>
+            <BookingRoute params={params} />
+          </Suspense>
+        </ViewTransition>
       </main>
       <Footer />
     </>

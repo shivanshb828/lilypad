@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
@@ -28,6 +29,9 @@ export function EmployerSignupForm() {
   const router = useRouter();
   const { toast } = useToast();
   const hydrated = useDemoHydrated();
+  // Read the email from the input's own change handler as well: useWatch subscribes in an
+  // effect, so a value typed between the first commit and that effect would otherwise be missed.
+  const [emailDraft, setEmailDraft] = useState("");
   const {
     register,
     control,
@@ -52,7 +56,7 @@ export function EmployerSignupForm() {
     control,
     name: ["workEmail", "companyName", "programStart", "programEnd"],
   });
-  const existing = companyByEmail(workEmail ?? "");
+  const existing = companyByEmail(emailDraft || workEmail || "");
 
   // Render the form only once the client is interactive, so nothing typed is lost to hydration.
   if (!hydrated) return <div className="min-h-[32rem]" aria-busy="true" />;
@@ -105,7 +109,7 @@ export function EmployerSignupForm() {
           {(c) => (
             <Input
               {...c}
-              {...register("workEmail")}
+              {...register("workEmail", { onChange: (e) => setEmailDraft(e.target.value) })}
               type="email"
               autoComplete="email"
               inputMode="email"
@@ -183,6 +187,7 @@ export function EmployerSignupForm() {
         {(c) => (
           <DateRangePicker
             {...c}
+            numberOfMonths={1}
             placeholder="Start and end"
             value={{ from: toDate(programStart), to: toDate(programEnd) }}
             onChange={(range) => {
