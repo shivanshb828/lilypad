@@ -56,19 +56,21 @@ type ExtraListing = SeedListing & { status?: "active" | "paused" };
  * Seed listings plus the user's own (from the store). A store copy with the
  * same slug replaces the seed copy (edits), and paused copies are hidden.
  */
-function mergeListings(extra: ExtraListing[]): SeedListing[] {
+function mergeListings(extra: ExtraListing[], { includePaused = false } = {}): SeedListing[] {
   const bySlug = new Map<string, ExtraListing>();
   for (const l of SEED_LISTINGS) bySlug.set(l.slug, l);
   for (const l of extra) bySlug.set(l.slug, l);
-  return [...bySlug.values()].filter((l) => l.status !== "paused");
+  return [...bySlug.values()].filter((l) => includePaused || l.status !== "paused");
 }
 
+/** Public catalog: paused copies are hidden. */
 export function allListings(extra: ExtraListing[] = []): ListingView[] {
   return mergeListings(extra).map(toListingView);
 }
 
+/** Direct lookup by slug: returns paused copies too (owner views, edit forms). */
 export function getListing(slug: string, extra: ExtraListing[] = []): ListingView | undefined {
-  const l = mergeListings(extra).find((x) => x.slug === slug);
+  const l = mergeListings(extra, { includePaused: true }).find((x) => x.slug === slug);
   return l ? toListingView(l) : undefined;
 }
 
