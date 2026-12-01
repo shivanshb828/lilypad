@@ -12,10 +12,10 @@ export function FeaturedListings() {
       <div className="container-site">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="eyebrow">Featured this summer</p>
+            <p className="eyebrow">Available this summer</p>
             <LineReveal
               as="h2"
-              lines={["Places you can book today."]}
+              lines={["Move in June, move out August."]}
               className="mt-3 font-display text-display-lg"
             />
             <h2 id="featured-heading" className="sr-only">
@@ -24,10 +24,10 @@ export function FeaturedListings() {
           </div>
           <ClipReveal direction="left" duration={0.7}>
             <Link
-              href="/search?city=los-angeles"
+              href="/search"
               className="text-[15px] text-pad underline-offset-4 hover:underline"
             >
-              See all listings in Westwood
+              See all listings
             </Link>
           </ClipReveal>
         </div>

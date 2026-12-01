@@ -25,7 +25,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx db/seed/index.ts",
     "db:reset": "tsx db/seed/index.ts --reset",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "node -e \"require('fs').copyFileSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs','public/maplibre-gl-worker.mjs')\""
   },
   "lint-staged": {
     "*.{ts,tsx,mts,mjs,js}": [

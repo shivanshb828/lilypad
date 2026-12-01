@@ -13,7 +13,7 @@ const variants: Record<ButtonVariant, string> = {
   secondary: "border border-pond-ink bg-transparent text-pond-ink hover:bg-pad-mist",
   ghost: "bg-transparent text-pond-ink hover:bg-moss-100",
   link: "bg-transparent px-0 text-pad underline-offset-4 hover:underline h-auto",
-  danger: "bg-danger text-white hover:bg-[#8f2f2f]",
+  danger: "bg-danger text-white hover:bg-danger-deep",
 };
 
 const sizes: Record<ButtonSize, string> = {

@@ -1,10 +1,7 @@
 import { Header } from "@/components/site/header";
 import { Hero } from "@/components/marketing/hero";
-import { Differentiators } from "@/components/marketing/differentiators";
 import { FeaturedListings } from "@/components/marketing/featured-listings";
-import { CitiesList } from "@/components/marketing/cities-list";
-import { HostsSection } from "@/components/marketing/hosts-section";
-import { EmployersCta } from "@/components/marketing/employers-cta";
+import { CoverageSection } from "@/components/marketing/coverage-section";
 import { SEED_CITIES } from "@/db/seed/data";
 
 export default function HomePage() {
@@ -16,11 +13,8 @@ export default function HomePage() {
       <Header overlay />
       <main id="main">
         <Hero cities={cities} />
-        <Differentiators />
+        <CoverageSection />
         <FeaturedListings />
-        <CitiesList />
-        <HostsSection />
-        <EmployersCta />
       </main>
     </div>
   );

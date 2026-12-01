@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/host", label: "List your place" },
   { href: "/ponds", label: "Ponds" },
   { href: "/employers", label: "For employers" },
+  { href: "/about", label: "About" },
 ] as const;
 
 const DASHBOARD = {

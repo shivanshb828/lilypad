@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { SEED_CITIES } from "@/db/seed/data";
 
-const COMPANY = [
+const LILYPAD = [
+  { href: "/about", label: "About" },
   { href: "/guide", label: "Sublease guide" },
   { href: "/safety", label: "Safety" },
   { href: "/employers", label: "For employers" },
@@ -17,26 +17,15 @@ const LEGAL = [
 export function Footer() {
   return (
     <footer className="border-t border-border bg-water">
-      <div className="container-site grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="container-site grid gap-12 py-14 md:grid-cols-[2fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Verified summer housing for interns, and a safe way for students to sublet. Lilypad
-            holds payments until move-in is confirmed. We are not a bank or an escrow agent; see
-            Terms for how payment protection works.
+            Hop in. We&rsquo;ve got your summer covered.
           </p>
         </div>
-        <FooterColumn title="Cities">
-          {SEED_CITIES.filter((c) => c.isLaunchCity).map((c) => (
-            <li key={c.slug}>
-              <Link href={`/cities/${c.slug}`} className="hover:underline">
-                {c.neighborhood ? `${c.neighborhood}, ${c.name}` : c.name}
-              </Link>
-            </li>
-          ))}
-        </FooterColumn>
         <FooterColumn title="Lilypad">
-          {COMPANY.map((l) => (
+          {LILYPAD.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className="hover:underline">
                 {l.label}
@@ -55,7 +44,7 @@ export function Footer() {
         </FooterColumn>
       </div>
       <div className="container-site flex flex-col gap-2 border-t border-border py-6 text-caption text-muted md:flex-row md:items-center md:justify-between">
-        <p>Lilypad. Payments are processed by Stripe in test mode during the pilot.</p>
+        <p>Lilypad. Payments are held until move-in is confirmed; see Terms.</p>
         <p>
           Fair housing: listings and matching must comply with federal and state fair-housing law.
         </p>

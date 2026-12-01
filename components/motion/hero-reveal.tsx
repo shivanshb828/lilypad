@@ -61,7 +61,15 @@ export function HeroReveal({
     return `inset(${inset.toFixed(2)}% round ${r.toFixed(1)}px)`;
   });
   const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
+  // At rest the image is inset by `insetPercent`; keep the content inside
+  // that frame by translating it (transform only, no layout change), and let
+  // it drift back to the full-bleed position as the frame expands.
+  const contentX = useTransform(scrollYProgress, [0, 0.6], [`${insetPercent}vw`, "0vw"]);
+  const contentY = useTransform(
+    scrollYProgress,
+    [0, 0.6, 1],
+    [`-${insetPercent}svh`, "0svh", "14svh"],
+  );
   const contentOpacity = useTransform(mount, [0, 0.5, 1], [0, 0, 1]);
 
   return (
@@ -92,7 +100,7 @@ export function HeroReveal({
 
         <motion.div
           className="relative z-10 flex h-full flex-col justify-end"
-          style={reduced ? undefined : { y: contentY, opacity: contentOpacity }}
+          style={reduced ? undefined : { x: contentX, y: contentY, opacity: contentOpacity }}
         >
           {children}
         </motion.div>

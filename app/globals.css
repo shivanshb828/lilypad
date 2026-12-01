@@ -5,29 +5,45 @@
    Raw colors live on :root. Tailwind reads them through @theme so utilities
    like bg-pad-deep, text-pond-ink, border-moss-200 exist everywhere.
    --------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+   Lilypad brand palette. Raw brand colors first, then the semantic aliases
+   the components use (pond-ink, pad-deep, pad, pad-mist, lotus, petal, water)
+   so every existing class keeps working. Use the semantic names in UI.
+   --------------------------------------------------------------------------- */
 :root {
   /* brand */
-  --pond-ink: #14241b;
-  --pad-deep: #1f4d3a;
-  --pad: #3e7b5a;
-  --pad-mist: #dcebdd;
-  --lotus: #e59aae;
-  --lotus-deep: #b9506f;
-  --petal: #f9e9ed;
-  --water: #fbfaf6;
+  --pond-moss: #627f3b; /* primary brand, buttons (white text: 4.55:1) */
+  --pond-moss-deep: #4f6830; /* links and hover on cream (6.1:1) */
+  --lily-pad: #aac132; /* mascot and illustration only; never text */
+  --leap-lime: #b3e55a; /* highlights: selected chips, active pins (bog ink text: 8.7:1) */
+  --lily-cream: #f8f6ec; /* page background */
+  --bog-ink: #2d3526; /* text */
+  --water-iris: #7a5ba6; /* accent and links (5.0:1 on cream) */
+  --lotus-pink: #f2a6bf; /* saved, celebrations, small details */
+  --lotus-pink-deep: #ad4c70; /* pink as text (5.2:1 on cream) */
   --white: #ffffff;
 
-  /* green-tinted neutrals (never blue-gray) */
-  --moss-50: #f4f6f2;
-  --moss-100: #e9ede6;
-  --moss-200: #d5dcd1;
-  --moss-300: #b6c1b2;
-  --moss-400: #8d9b89;
-  --moss-500: #677565;
-  --moss-600: #51604f;
-  --moss-700: #3f4b3d;
-  --moss-800: #2b342a;
-  --moss-900: #1a211a;
+  /* semantic aliases (component class names) */
+  --pond-ink: var(--bog-ink);
+  --pad-deep: var(--pond-moss);
+  --pad: var(--pond-moss-deep);
+  --pad-mist: #eaf0d2; /* soft lily tint for surfaces and selected filters */
+  --lotus: var(--lotus-pink);
+  --lotus-deep: var(--lotus-pink-deep);
+  --petal: #fcebf1;
+  --water: var(--lily-cream);
+
+  /* bog-tinted neutrals (never blue-gray) */
+  --moss-50: #f3f4ee;
+  --moss-100: #e8eae0;
+  --moss-200: #d3d7c8;
+  --moss-300: #b4baa6;
+  --moss-400: #8c947c;
+  --moss-500: #677055;
+  --moss-600: #515a42;
+  --moss-700: #3f4733;
+  --moss-800: #2d3526;
+  --moss-900: #1c2117;
 
   /* semantic */
   --background: var(--water);
@@ -44,9 +60,10 @@
   --accent-deep: var(--lotus-deep);
   --surface-green: var(--pad-mist);
   --surface-pink: var(--petal);
-  --ring: var(--pad);
+  --ring: var(--pond-moss);
   --danger: #a93a3a;
-  --success: var(--pad);
+  --danger-deep: #8f2f2f;
+  --success: var(--pond-moss);
 
   /* motion */
   --ease-reveal: cubic-bezier(0.77, 0, 0.175, 1);
@@ -61,6 +78,17 @@
 }
 
 @theme inline {
+  --color-pond-moss: var(--pond-moss);
+  --color-pond-moss-deep: var(--pond-moss-deep);
+  --color-lily-pad: var(--lily-pad);
+  --color-leap-lime: var(--leap-lime);
+  --color-lily-cream: var(--lily-cream);
+  --color-bog-ink: var(--bog-ink);
+  --color-water-iris: var(--water-iris);
+  --color-lotus-pink: var(--lotus-pink);
+  --color-lotus-pink-deep: var(--lotus-pink-deep);
+  --color-danger-deep: var(--danger-deep);
+
   --color-pond-ink: var(--pond-ink);
   --color-pad-deep: var(--pad-deep);
   --color-pad: var(--pad);
