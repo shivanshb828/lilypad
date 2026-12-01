@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+pnpm-lock.yaml
+db/migrations
+playwright-report
+test-results
+.context
+public
