@@ -39,13 +39,51 @@ function uniqueCount<T>(values: T[]) {
   return new Set(values).size;
 }
 
+const HUB_CITIES = [
+  "seattle",
+  "boston",
+  "new-york",
+  "san-francisco",
+  "los-angeles",
+  "austin",
+  "washington-dc",
+  "chicago",
+];
+
 describe("seed cities", () => {
-  it("has the seven launch cities with unique slugs", () => {
-    expect(SEED_CITIES).toHaveLength(7);
-    expect(uniqueCount(SEED_CITIES.map((c) => c.slug))).toBe(7);
+  it("has 30 launch cities with unique slugs and sort orders", () => {
+    expect(SEED_CITIES).toHaveLength(30);
+    expect(uniqueCount(SEED_CITIES.map((c) => c.slug))).toBe(30);
+    expect(uniqueCount(SEED_CITIES.map((c) => c.sortOrder))).toBe(30);
     expect(citySlugs.has("los-angeles")).toBe(true);
     expect(citySlugs.has("champaign-urbana")).toBe(true);
+    for (const slug of HUB_CITIES) expect(citySlugs.has(slug)).toBe(true);
     expect(SEED_CITIES.every((c) => c.isLaunchCity)).toBe(true);
+  });
+
+  it("keeps the original seven cities first and uses real-looking US coordinates", () => {
+    const first = SEED_CITIES.slice(0, 7).map((c) => c.slug);
+    expect(first).toEqual([
+      "los-angeles",
+      "san-francisco",
+      "san-jose",
+      "berkeley",
+      "new-york",
+      "chicago",
+      "champaign-urbana",
+    ]);
+    for (const city of SEED_CITIES) {
+      expect(city.lat).toBeGreaterThan(24);
+      expect(city.lat).toBeLessThan(49);
+      expect(city.lng).toBeGreaterThan(-125);
+      expect(city.lng).toBeLessThan(-66);
+      expect(city.zoom).toBeGreaterThanOrEqual(11);
+      expect(city.zoom).toBeLessThanOrEqual(14);
+      expect(city.state).toMatch(/^[A-Z]{2}$/);
+    }
+    const seattle = getSeedCity("seattle");
+    expect(seattle?.neighborhood).toBe("Capitol Hill");
+    expect(getSeedCity("boston")?.neighborhood).toBe("Cambridge");
   });
 
   it("uses Westwood as the Los Angeles neighborhood with real coordinates", () => {
@@ -79,15 +117,35 @@ describe("seed universities", () => {
     }
   });
 
-  it("links launch universities to existing cities and leaves feeders unlinked", () => {
+  it("links universities to existing cities and leaves true feeders unlinked", () => {
     for (const u of SEED_UNIVERSITIES) {
       if (u.citySlug !== null) expect(citySlugs.has(u.citySlug)).toBe(true);
     }
-    const feeders = ["georgia-tech", "umich", "ut-austin", "purdue", "cmu", "mit"];
-    for (const slug of feeders) {
-      const u = SEED_UNIVERSITIES.find((x) => x.slug === slug);
-      expect(u?.citySlug).toBeNull();
+    const linked: Record<string, string> = {
+      "georgia-tech": "atlanta",
+      umich: "ann-arbor",
+      "ut-austin": "austin",
+      cmu: "pittsburgh",
+      mit: "boston",
+      uw: "seattle",
+      harvard: "boston",
+      penn: "philadelphia",
+      ucsd: "san-diego",
+      duke: "raleigh-durham",
+      "johns-hopkins": "baltimore",
+      "uc-irvine": "irvine",
+    };
+    for (const [slug, citySlug] of Object.entries(linked)) {
+      expect(SEED_UNIVERSITIES.find((x) => x.slug === slug)?.citySlug).toBe(citySlug);
     }
+    for (const slug of ["purdue", "stanford", "cu-boulder"]) {
+      expect(SEED_UNIVERSITIES.find((x) => x.slug === slug)?.citySlug).toBeNull();
+    }
+  });
+
+  it("gives every city at least one university", () => {
+    const covered = new Set(SEED_UNIVERSITIES.map((u) => u.citySlug));
+    for (const city of SEED_CITIES) expect(covered.has(city.slug)).toBe(true);
   });
 });
 
@@ -114,7 +172,7 @@ describe("seed users", () => {
     expect(SEED_USERS.filter((u) => u.role === "employer_admin")).toHaveLength(
       SEED_COMPANIES.length,
     );
-    expect(hostUsernames.size).toBeGreaterThanOrEqual(10);
+    expect(hostUsernames.size).toBeGreaterThanOrEqual(90);
     expect(tenantUsernames.size).toBeGreaterThanOrEqual(12);
   });
 
@@ -138,6 +196,19 @@ describe("seed users", () => {
   it("only marks intern-verified users that belong to a seed company", () => {
     for (const u of SEED_USERS) {
       if (u.isInternVerified) expect(u.companySlug).not.toBeNull();
+    }
+  });
+
+  it("gives every host a verified .edu account, a short plain bio, and a snake_case username", () => {
+    for (const u of SEED_USERS) {
+      expect(u.username).toMatch(/^[a-z][a-z0-9_]+$/);
+      if (u.role !== "host") continue;
+      expect(u.isEduVerified).toBe(true);
+      expect(u.bio).not.toBeNull();
+      expect(u.bio).not.toMatch(/!/);
+      expect(u.bio).not.toMatch(EMOJI);
+      expect((u.bio ?? "").length).toBeGreaterThan(30);
+      expect((u.bio ?? "").length).toBeLessThan(260);
     }
   });
 });
@@ -195,21 +266,49 @@ describe("seed companies", () => {
 });
 
 describe("seed listings", () => {
-  it("has exactly 40 listings with unique slugs", () => {
-    expect(SEED_LISTINGS).toHaveLength(40);
-    expect(uniqueCount(SEED_LISTINGS.map((l) => l.slug))).toBe(40);
+  it("has at least 240 listings with unique slugs", () => {
+    expect(SEED_LISTINGS.length).toBeGreaterThanOrEqual(240);
+    expect(uniqueCount(SEED_LISTINGS.map((l) => l.slug))).toBe(SEED_LISTINGS.length);
+    for (const l of SEED_LISTINGS) expect(l.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)+$/);
   });
 
-  it("is weighted toward Los Angeles", () => {
+  it("keeps the original 40 listings first and untouched", () => {
+    expect(SEED_LISTINGS[0]?.slug).toBe("sunny-3-bed-kelton-ave-westwood");
+    expect(SEED_LISTINGS[39]?.slug).toBe("room-w-nevada-st-urbana-house");
+    expect(listingSlugs.has("3-bed-folsom-st-soma")).toBe(true);
+    expect(listingSlugs.has("3-bed-e-7th-st-east-village")).toBe(true);
+  });
+
+  it("covers every city with at least 6 listings and the hubs with 10 to 14", () => {
     const byCity = new Map<string, number>();
     for (const l of SEED_LISTINGS) byCity.set(l.citySlug, (byCity.get(l.citySlug) ?? 0) + 1);
+    for (const city of SEED_CITIES) expect(byCity.get(city.slug) ?? 0).toBeGreaterThanOrEqual(6);
+    for (const slug of HUB_CITIES) {
+      expect(byCity.get(slug) ?? 0).toBeGreaterThanOrEqual(10);
+      expect(byCity.get(slug) ?? 0).toBeLessThanOrEqual(14);
+    }
     expect(byCity.get("los-angeles")).toBe(14);
-    expect(byCity.get("san-francisco")).toBe(6);
-    expect(byCity.get("san-jose")).toBe(4);
-    expect(byCity.get("berkeley")).toBe(4);
-    expect(byCity.get("new-york")).toBe(6);
-    expect(byCity.get("chicago")).toBe(4);
-    expect(byCity.get("champaign-urbana")).toBe(2);
+  });
+
+  it("gives no host more than 3 listings and every host at least 1", () => {
+    const perHost = new Map<string, number>();
+    for (const l of SEED_LISTINGS)
+      perHost.set(l.hostUsername, (perHost.get(l.hostUsername) ?? 0) + 1);
+    for (const username of hostUsernames) {
+      expect(perHost.get(username) ?? 0).toBeGreaterThanOrEqual(1);
+      expect(perHost.get(username) ?? 0).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it("mixes room types roughly 55/35/10", () => {
+    const share = (type: string) =>
+      SEED_LISTINGS.filter((l) => l.roomType === type).length / SEED_LISTINGS.length;
+    expect(share("entire_place")).toBeGreaterThan(0.45);
+    expect(share("entire_place")).toBeLessThan(0.65);
+    expect(share("private_room")).toBeGreaterThan(0.25);
+    expect(share("private_room")).toBeLessThan(0.45);
+    expect(share("shared_room")).toBeGreaterThan(0.05);
+    expect(share("shared_room")).toBeLessThan(0.15);
   });
 
   it("features exactly six listings in the agreed cities", () => {
@@ -226,18 +325,24 @@ describe("seed listings", () => {
   });
 
   it("resolves city, university, and amenity slugs", () => {
-    for (const l of SEED_LISTINGS) {
+    SEED_LISTINGS.forEach((l, index) => {
       expect(citySlugs.has(l.citySlug)).toBe(true);
-      if (l.nearestUniversitySlug !== null)
+      // Several of the hand-written 40 (SoMa, Mission, Astoria) name no nearby
+      // campus; every generated listing names its nearest university.
+      if (index >= 40) expect(l.nearestUniversitySlug).not.toBeNull();
+      if (l.nearestUniversitySlug !== null) {
         expect(universitySlugs.has(l.nearestUniversitySlug)).toBe(true);
+        const u = SEED_UNIVERSITIES.find((x) => x.slug === l.nearestUniversitySlug);
+        expect(u?.citySlug === null || u?.citySlug === l.citySlug).toBe(true);
+      }
       expect(l.amenities.length).toBeGreaterThanOrEqual(3);
       expect(l.amenities.length).toBeLessThanOrEqual(7);
       expect(uniqueCount(l.amenities)).toBe(l.amenities.length);
       for (const slug of l.amenities) expect(amenitySlugs.has(slug)).toBe(true);
-    }
+    });
   });
 
-  it("uses only placeholder photos from LISTING_IMAGES, 3 to 5 each, with distinct covers", () => {
+  it("uses only placeholder photos from LISTING_IMAGES, 3 to 5 each, with rotating covers", () => {
     for (const l of SEED_LISTINGS) {
       expect(l.photos.length).toBeGreaterThanOrEqual(3);
       expect(l.photos.length).toBeLessThanOrEqual(5);
@@ -245,20 +350,32 @@ describe("seed listings", () => {
       for (const photo of l.photos) expect(imageIds.has(photo.id)).toBe(true);
     }
     const covers = SEED_LISTINGS.map((l) => l.photos[0]?.id);
-    expect(uniqueCount(covers)).toBe(SEED_LISTINGS.length);
+    // There are more listings than images, so covers repeat, but never on
+    // neighbouring cards and every image gets used as a cover somewhere.
+    for (let i = 1; i < covers.length; i += 1) expect(covers[i]).not.toBe(covers[i - 1]);
+    expect(uniqueCount(covers)).toBe(LISTING_IMAGES.length);
+    // The first 40 keep their original, fully distinct covers.
+    expect(uniqueCount(covers.slice(0, 40))).toBe(40);
   });
 
   it("has ISO dates in order, mostly summer 2027", () => {
     let summer = 0;
+    let fall = 0;
     for (const l of SEED_LISTINGS) {
       expect(isValidIsoDate(l.availableFrom)).toBe(true);
       expect(isValidIsoDate(l.availableTo)).toBe(true);
       expect(l.availableFrom < l.availableTo).toBe(true);
       expect(l.availableFrom.startsWith("2027-")).toBe(true);
+      expect(l.availableFrom >= "2027-05-01").toBe(true);
+      expect(l.availableFrom <= "2027-06-30").toBe(true);
+      expect(l.availableTo >= "2027-08-01").toBe(true);
       expect(l.terms.length).toBeGreaterThan(0);
       if (l.terms.includes("summer_2027")) summer += 1;
+      if (l.terms.includes("fall_2027")) fall += 1;
     }
     expect(summer).toBe(SEED_LISTINGS.length);
+    expect(fall).toBeGreaterThanOrEqual(1);
+    expect(fall).toBeLessThan(SEED_LISTINGS.length * 0.15);
   });
 
   it("has positive prices with a 10 to 35 percent sublet discount when an original price is set", () => {
@@ -276,8 +393,30 @@ describe("seed listings", () => {
         expect(discount).toBeLessThanOrEqual(0.35);
       }
     }
-    expect(withOriginal).toBeGreaterThanOrEqual(SEED_LISTINGS.length - 6);
+    expect(withOriginal).toBeGreaterThanOrEqual(SEED_LISTINGS.length * 0.8);
     expect(withOriginal).toBeLessThan(SEED_LISTINGS.length);
+  });
+
+  it("prices each city inside a plausible 2027 band", () => {
+    const privateRoom: Record<string, [number, number]> = {
+      seattle: [1300, 1900],
+      "san-francisco": [1400, 2300],
+      "new-york": [1500, 2400],
+      boston: [1400, 2000],
+      columbus: [550, 950],
+      madison: [600, 1000],
+      pittsburgh: [650, 1150],
+    };
+    for (const l of SEED_LISTINGS) {
+      const band = privateRoom[l.citySlug];
+      if (!band || l.roomType !== "private_room") continue;
+      expect(l.priceCents / 100).toBeGreaterThanOrEqual(band[0]);
+      expect(l.priceCents / 100).toBeLessThanOrEqual(band[1]);
+    }
+    for (const l of SEED_LISTINGS) {
+      if (l.roomType === "shared_room") expect(l.priceCents).toBeLessThan(150000);
+      if (l.roomType === "entire_place") expect(l.priceCents).toBeGreaterThan(100000);
+    }
   });
 
   it("prices Westwood rooms and whole units realistically", () => {
@@ -338,11 +477,18 @@ describe("seed listings", () => {
     expect(uniqueCount(coords)).toBe(SEED_LISTINGS.length);
   });
 
-  it("uses mostly any-gender listings with a few women-only", () => {
+  it("uses mostly any-gender listings with about 8 percent women-only", () => {
     const womenOnly = SEED_LISTINGS.filter((l) => l.genderRestriction === "women_only");
-    expect(womenOnly.length).toBeGreaterThanOrEqual(2);
-    expect(womenOnly.length).toBeLessThanOrEqual(6);
-    expect(SEED_LISTINGS.filter((l) => l.genderRestriction === "any").length).toBeGreaterThan(30);
+    const share = womenOnly.length / SEED_LISTINGS.length;
+    expect(share).toBeGreaterThanOrEqual(0.05);
+    expect(share).toBeLessThanOrEqual(0.12);
+    expect(SEED_LISTINGS.filter((l) => l.genderRestriction === "any").length).toBeGreaterThan(
+      SEED_LISTINGS.length * 0.85,
+    );
+    for (const l of womenOnly) {
+      const host = SEED_USERS.find((u) => u.username === l.hostUsername);
+      expect(host?.gender).toBe("woman");
+    }
   });
 });
 

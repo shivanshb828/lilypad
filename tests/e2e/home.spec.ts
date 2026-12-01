@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("homepage", () => {
   test("renders the hero headline and search", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your summer place");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Hop in");
     await expect(page.getByRole("form", { name: "Search housing" })).toBeVisible();
   });
 

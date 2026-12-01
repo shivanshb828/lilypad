@@ -1,14 +1,21 @@
-import { Placeholder } from "@/components/site/placeholder";
+import { Suspense } from "react";
+import { Header } from "@/components/site/header";
+import { Footer } from "@/components/site/footer";
+import { LoginFlow } from "@/components/auth/login-flow";
 
 export const metadata = { title: "Sign in" };
 
+/** Server shell; the flow reads `next` and `role` from the query string on the client. */
 export default function LoginPage() {
   return (
-    <Placeholder
-      eyebrow="Sign in"
-      title="Email code sign-in with .edu verification."
-      body="Students verify with a .edu email and a one-time code. Interns verify with an employer invite or an offer letter."
-      owner="marketplace-core"
-    />
+    <>
+      <Header />
+      <main id="main" className="container-site flex-1 py-16 md:py-24">
+        <Suspense fallback={<div className="min-h-[50svh]" aria-busy="true" />}>
+          <LoginFlow />
+        </Suspense>
+      </main>
+      <Footer />
+    </>
   );
 }
