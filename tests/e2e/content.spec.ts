@@ -80,9 +80,10 @@ test("contact form validates, then toasts Sent and clears", async ({ page }) => 
   await expect(page.getByLabel("Your name")).toHaveValue("");
 });
 
-test("unknown city and university slugs 404", async ({ page }) => {
-  const city = await page.goto("/cities/atlantis");
-  expect(city?.status()).toBe(404);
-  const uni = await page.goto("/universities/hogwarts");
-  expect(uni?.status()).toBe(404);
+test("unknown city and university slugs 404", async ({ request }) => {
+  // Checked as a raw request so the status is the one the server sends, not a client transition.
+  const city = await request.get("/cities/atlantis");
+  expect(city.status()).toBe(404);
+  const uni = await request.get("/universities/hogwarts");
+  expect(uni.status()).toBe(404);
 });

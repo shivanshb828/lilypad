@@ -83,7 +83,8 @@ test.describe("employer dashboard", () => {
     await expect(page.getByText("Housing stipend")).toBeVisible();
     await page.getByRole("button", { name: "Accept and verify" }).click();
 
-    await expect(page).toHaveURL(/\/dashboard/);
+    // The URL changes once the dashboard route responds; allow for a cold compile in dev.
+    await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
     const stored = await page.evaluate(() =>
       JSON.parse(window.localStorage.getItem("lilypad-demo-v1") ?? "{}"),
     );
@@ -128,24 +129,39 @@ test.describe("employer marketing and sign-up", () => {
     page,
   }) => {
     await page.goto("/employers/signup");
-    await page.getByLabel("Work email").fill("new.recruiter@northwindrobotics.example.com");
-    await expect(
-      page.getByRole("link", { name: "Sign in to the existing Northwind Robotics account" }),
-    ).toBeVisible();
+    // Retry the fill until the domain detection shows: under a loaded parallel run a fill that
+    // lands as the form first mounts can reach the DOM without React seeing it.
+    await expect(async () => {
+      await page.getByLabel("Work email").fill("new.recruiter@northwindrobotics.example.com");
+      await expect(
+        page.getByRole("link", { name: "Sign in to the existing Northwind Robotics account" }),
+      ).toBeVisible({ timeout: 1_500 });
+    }).toPass({ timeout: 20_000 });
     await page
       .getByRole("button", { name: /Use .*Northwind Robotics.* as the company name/ })
       .click();
     await expect(page.getByLabel("Company name")).toHaveValue("Northwind Robotics");
 
     await page.getByLabel("Website").fill("northwindrobotics.example.com");
-    await page.getByLabel("HQ city").click();
-    await page.getByRole("option", { name: "San Jose" }).click();
+    // The open listbox can extend below the viewport on short screens, so select by keyboard:
+    // focus the option and press Enter instead of clicking a point that may be off-screen.
+    const city = page.getByLabel("HQ city");
+    await city.focus();
+    await page.keyboard.press("Enter");
+    const sanJose = page.getByRole("option", { name: "San Jose" });
+    await expect(sanJose).toBeVisible();
+    await sanJose.focus();
+    await page.keyboard.press("Enter");
+    await expect(city).toContainText("San Jose");
     const dates = page.getByLabel("Program dates");
     await dates.click();
-    await page.locator("[role='grid']").first().locator("button:not([disabled])").first().click();
+    const grid = page.getByRole("grid");
+    await grid.locator("button:not([disabled])").first().click();
     // react-day-picker sets from and to on the first click, which closes the popover.
     if ((await dates.getAttribute("aria-expanded")) !== "true") await dates.click();
-    await page.locator("[role='grid']").last().locator("button:not([disabled])").last().click();
+    // The end date comes from the following month so it is always after the start.
+    await page.getByRole("button", { name: "Go to the Next Month" }).click();
+    await grid.locator("button:not([disabled])").last().click();
     await page.getByLabel("Expected intern count").fill("40");
     await page.getByLabel("Default stipend per intern").fill("1500");
 

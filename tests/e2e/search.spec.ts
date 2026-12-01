@@ -11,19 +11,58 @@ async function resultCount(page: Page) {
   return grid(page).locator("article").count();
 }
 
+/** The results section drops aria-busy once the client has hydrated; interact only after that. */
+async function searchReady(page: Page) {
+  await expect(page.locator('section[aria-busy="false"]')).toBeAttached();
+}
+
+/**
+ * A filter control by label, scoped to the visible copy: on phones the inline
+ * desktop controls are still in the DOM (display: none) next to the sheet's.
+ */
+function control(page: Page, label: string) {
+  return page.getByLabel(label).filter({ visible: true });
+}
+
+/** On phones the filters live in a sheet; on desktop they are inline. */
+async function openFilters(page: Page) {
+  if ((await control(page, "Maximum monthly price in dollars").count()) > 0) return;
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
+}
+
+async function closeFilters(page: Page) {
+  const dialog = page.getByRole("dialog", { name: "Filters" });
+  if (await dialog.isVisible()) {
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
+}
+
+/** On phones the map sits behind the "Show map" toggle. */
+async function showMap(page: Page) {
+  const map = page.getByRole("region", { name: /Map of listings/ });
+  if (!(await map.isVisible())) await page.getByRole("button", { name: "Show map" }).click();
+  await expect(map).toBeVisible();
+  return map;
+}
+
 test.describe("search", () => {
   test("filter by city and max price changes the result count", async ({ page }) => {
     await page.goto(LA);
+    await searchReady(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       "places in Westwood, Los Angeles",
     );
     const before = await resultCount(page);
     expect(before).toBeGreaterThan(5);
 
-    const max = page.getByLabel("Maximum monthly price in dollars");
+    await openFilters(page);
+    const max = control(page, "Maximum monthly price in dollars");
     await max.fill("2000");
     await max.press("Enter");
-    await expect(page).toHaveURL(/max=200000/);
+    await expect(page).toHaveURL(/max=200000/, { timeout: 15_000 });
+    await closeFilters(page);
     await expect(page.getByRole("heading", { level: 1 })).not.toContainText(`${before} places`);
     const after = await resultCount(page);
     expect(after).toBeGreaterThan(0);
@@ -40,9 +79,11 @@ test.describe("search", () => {
     expect(prices.every((p) => p <= 2000)).toBe(true);
 
     // Switching city changes the heading and the count.
-    await page.getByLabel("City").click();
+    await openFilters(page);
+    await control(page, "City").click();
     await page.getByRole("option", { name: "Berkeley" }).click();
-    await expect(page).toHaveURL(/city=berkeley/);
+    await expect(page).toHaveURL(/city=berkeley/, { timeout: 15_000 });
+    await closeFilters(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("in Berkeley");
 
     // Clear filters keeps the city only.
@@ -53,6 +94,7 @@ test.describe("search", () => {
 
   test("sort by price orders ascending", async ({ page }) => {
     await page.goto(`${LA}&sort=price_asc`);
+    await searchReady(page);
     await expect(grid(page).locator("article").first()).toBeVisible();
     const prices = await grid(page)
       .locator("article")
@@ -64,9 +106,11 @@ test.describe("search", () => {
     expect(prices.length).toBeGreaterThan(5);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
 
-    await page.getByLabel("Sort results").click();
+    await openFilters(page);
+    await control(page, "Sort results").click();
     await page.getByRole("option", { name: "Price, high to low" }).click();
-    await expect(page).toHaveURL(/sort=price_desc/);
+    await expect(page).toHaveURL(/sort=price_desc/, { timeout: 15_000 });
+    await closeFilters(page);
     const desc = await grid(page)
       .locator("article")
       .evaluateAll((els) =>
@@ -79,6 +123,7 @@ test.describe("search", () => {
 
   test("empty state and clear filters", async ({ page }) => {
     await page.goto(`${LA}&max=10000`);
+    await searchReady(page);
     await expect(
       page.getByText("Nothing fits these filters yet.").filter({ visible: true }),
     ).toBeVisible();
@@ -89,9 +134,9 @@ test.describe("search", () => {
 
   test("map pins are buttons and selecting one highlights its card", async ({ page }) => {
     await page.goto(LA);
-    const map = page.getByRole("region", { name: /Map of listings/ });
-    await expect(map).toBeVisible();
-    const pin = page.getByTestId("map-pin").first();
+    await searchReady(page);
+    await showMap(page);
+    const pin = page.getByTestId("map-pin").filter({ visible: true }).first();
     await expect(pin).toBeVisible({ timeout: 20_000 });
     const slug = await pin.getAttribute("data-slug");
     await pin.click();
@@ -101,13 +146,14 @@ test.describe("search", () => {
 
   test("keyboard users can reach results without the map", async ({ page }) => {
     await page.goto(LA);
+    await searchReady(page);
     const firstLink = grid(page).locator("article a").first();
     await firstLink.focus();
     await expect(firstLink).toBeFocused();
     const li = grid(page).locator("li").first();
     await expect(li).toHaveClass(/bg-pad-mist/);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/listings\//);
+    await expect(page).toHaveURL(/\/listings\//, { timeout: 20_000 });
   });
 });
 
@@ -116,6 +162,7 @@ test.describe("search on a phone", () => {
 
   test("map toggle swaps list and map", async ({ page }) => {
     await page.goto(LA);
+    await searchReady(page);
     await expect(grid(page)).toBeVisible();
     await expect(page.getByTestId("mobile-map")).toHaveCount(0);
 

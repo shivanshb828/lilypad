@@ -30,10 +30,12 @@ async function signInAsArjun(page: Page) {
   await page.getByRole("button", { name: "Verify code" }).click();
   await page.getByRole("radio", { name: "I'm looking for housing" }).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 20_000 });
 }
 
 test.describe("listing and booking", () => {
+  test.setTimeout(60_000);
+
   test("listing page shows the estimate, masked map, and similar places", async ({ page }) => {
     await page.goto(`/listings/${SLUG}`);
     await listingReady(page);
@@ -45,11 +47,14 @@ test.describe("listing and booking", () => {
     await expect(panel).toContainText("Due today");
     await expect(panel).toContainText("$10,296.00"); // + 3,300 deposit
     await expect(panel).not.toContainText("stipend");
-    await expect(page.getByText("Exact address shown after the host accepts")).toBeVisible();
-    await expect(page.getByRole("region", { name: /Map of Westwood/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "More in Los Angeles" })).toBeVisible();
-    await expect(page.getByText("Hosted by Maya")).toBeVisible();
-    await expect(page.getByText("Verified student").first()).toBeVisible();
+    // Scope to #main: while the streamed segment is being revealed, React briefly keeps a
+    // hidden copy (`<div hidden id="S:0">`) at the end of <body>, so page-wide text matches twice.
+    const main = page.locator("#main");
+    await expect(main.getByText("Exact address shown after the host accepts")).toBeVisible();
+    await expect(main.getByRole("region", { name: /Map of Westwood/ })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "More in Los Angeles" })).toBeVisible();
+    await expect(main.getByText("Hosted by Maya")).toBeVisible();
+    await expect(main.getByText("Verified student").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Show all photos" }).click();
     await expect(page.getByRole("dialog", { name: "All photos" })).toBeVisible();
@@ -72,6 +77,7 @@ test.describe("listing and booking", () => {
     await panel.getByRole("link", { name: "Request to book" }).click();
     await expect(page).toHaveURL(
       new RegExp(`/listings/${SLUG}/book\\?from=2027-06-12&to=2027-09-10`),
+      { timeout: 20_000 },
     );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request to book");
     await expect(page.getByText("Arjun Mehta").first()).toBeVisible();

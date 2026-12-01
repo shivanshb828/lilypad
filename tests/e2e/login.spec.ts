@@ -46,7 +46,7 @@ test.describe("login", () => {
     await page.getByRole("radio", { name: "I have a place to sublet" }).check();
     await page.getByRole("button", { name: "Continue", exact: true }).click();
 
-    await expect(page).toHaveURL(/\/saved$/);
+    await expect(page).toHaveURL(/\/saved$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Nothing saved yet.");
   });
 
