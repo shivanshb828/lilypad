@@ -63,13 +63,11 @@ export function HeroReveal({
   const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
   // At rest the image is inset by `insetPercent`; keep the content inside
   // that frame by translating it (transform only, no layout change), and let
-  // it drift back to the full-bleed position as the frame expands.
+  // it drift back to the full-bleed position as the frame expands. It stops
+  // there: the content sits at the bottom of an overflow-hidden frame, so any
+  // further downward drift would clip interactive children (the hero search).
   const contentX = useTransform(scrollYProgress, [0, 0.6], [`${insetPercent}vw`, "0vw"]);
-  const contentY = useTransform(
-    scrollYProgress,
-    [0, 0.6, 1],
-    [`-${insetPercent}svh`, "0svh", "14svh"],
-  );
+  const contentY = useTransform(scrollYProgress, [0, 0.6], [`-${insetPercent}svh`, "0svh"]);
   const contentOpacity = useTransform(mount, [0, 0.5, 1], [0, 0, 1]);
 
   return (
