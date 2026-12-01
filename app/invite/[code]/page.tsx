@@ -8,17 +8,22 @@ export const metadata = {
   description: "Accept your employer's invite to become a verified intern on Lilypad.",
 };
 
-export default async function InvitePage({ params }: PageProps<"/invite/[code]">) {
-  const { code } = await params;
+/** `params` is runtime data under cacheComponents, so it is read inside the Suspense boundary. */
+export default function InvitePage({ params }: PageProps<"/invite/[code]">) {
   return (
     <>
       <Header />
       <main className="container-site pt-14 pb-24 md:pt-20 md:pb-32">
         <Suspense fallback={<div className="min-h-[40svh]" aria-busy="true" />}>
-          <InviteAccept code={code} />
+          <InviteFromParams params={params} />
         </Suspense>
       </main>
       <Footer />
     </>
   );
+}
+
+async function InviteFromParams({ params }: { params: PageProps<"/invite/[code]">["params"] }) {
+  const { code } = await params;
+  return <InviteAccept code={code} />;
 }
