@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { buttonClassName } from "@/components/ui/button";
+import { demo, useDemoStore } from "@/lib/demo/store";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -12,11 +14,20 @@ const LINKS = [
   { href: "/host", label: "List your place" },
   { href: "/ponds", label: "Ponds" },
   { href: "/employers", label: "For employers" },
-  { href: "/login", label: "Sign in" },
 ] as const;
+
+const DASHBOARD = {
+  tenant: { href: "/dashboard", label: "Dashboard" },
+  host: { href: "/host/dashboard", label: "Host dashboard" },
+  employer_admin: { href: "/employer", label: "Employer dashboard" },
+} as const;
 
 export function MobileNav({ inverted = false }: { inverted?: boolean }) {
   const [open, setOpen] = useState(false);
+  const { session } = useDemoStore();
+  const router = useRouter();
+  const linkClass = "border-b border-border py-4 font-display text-display-sm text-pond-ink";
+
   return (
     <div className="md:hidden">
       <Sheet
@@ -39,22 +50,49 @@ export function MobileNav({ inverted = false }: { inverted?: boolean }) {
       >
         <nav aria-label="Mobile" className="flex flex-col">
           {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="border-b border-border py-4 font-display text-display-sm text-pond-ink"
-            >
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={linkClass}>
               {l.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            onClick={() => setOpen(false)}
-            className={buttonClassName("primary", "lg", "mt-6")}
-          >
-            Get started
-          </Link>
+          {session ? (
+            <>
+              <Link
+                href={DASHBOARD[session.role].href}
+                onClick={() => setOpen(false)}
+                className={linkClass}
+              >
+                {DASHBOARD[session.role].label}
+              </Link>
+              <Link href="/inbox" onClick={() => setOpen(false)} className={linkClass}>
+                Inbox
+              </Link>
+              <p className="mt-6 text-caption text-muted">Signed in as {session.fullName}</p>
+              <button
+                type="button"
+                className={buttonClassName("secondary", "lg", "mt-3")}
+                onClick={() => {
+                  demo.signOut();
+                  setOpen(false);
+                  router.push("/");
+                }}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/login" onClick={() => setOpen(false)} className={linkClass}>
+                Sign in
+              </Link>
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className={buttonClassName("primary", "lg", "mt-6")}
+              >
+                Get started
+              </Link>
+            </>
+          )}
         </nav>
       </Sheet>
     </div>

@@ -19,7 +19,10 @@ describe("ClipReveal", () => {
     );
     const el = screen.getByTestId("reveal");
     expect(screen.getByText("Hello")).toBeInTheDocument();
-    expect(el.style.clipPath).toMatch(/^inset\(100% 0(px)? 0(px)?( 0(px)?)?\)$/);
+    // The observed wrapper is never clipped; the inner layer carries the clip-path.
+    expect(el.style.clipPath).toBe("");
+    const inner = el.firstElementChild as HTMLElement;
+    expect(inner.style.clipPath).toMatch(/^inset\(100% 0%( 0%)?( 0%)?\)$/);
   });
 
   it("falls back to an opacity fade under reduced motion", () => {
@@ -30,8 +33,9 @@ describe("ClipReveal", () => {
       </ClipReveal>,
     );
     const el = screen.getByTestId("reveal");
-    expect(el.style.clipPath).toBe("");
-    expect(el.style.opacity).toBe("0");
+    const inner = el.firstElementChild as HTMLElement;
+    expect(inner.style.clipPath).toBe("");
+    expect(inner.style.opacity).toBe("0");
   });
 });
 

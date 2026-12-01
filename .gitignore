@@ -47,3 +47,4 @@ next-env.d.ts
 /.husky/_
 !.env.example
 /.gstack
+.gstack/

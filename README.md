@@ -4,6 +4,12 @@ Verified housing marketplace for interns and students. Interns find safe, verifi
 
 Read `CLAUDE.md` for conventions and `docs/` for the product spec, payments design, matching design, and roadmap.
 
+**Live demo:** https://lilypad-swart.vercel.app (Vercel project `lilypad`, deploys from GitHub `shivanshb828/lilypad`).
+
+## Demo mode
+
+The current build is a dummy MVP: no database, auth, Stripe, or map token. Reads come from `db/seed/data`; everything you do (sign in, save, book, list, join a pond, message) is kept in your browser's localStorage under the key `lilypad-demo-v1`. See the "Demo mode" section in `CLAUDE.md`. The setup steps below are for turning on the real backend and are not needed to run or deploy the demo.
+
 ## Stack
 
 Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Supabase (Postgres, Auth, Storage, Realtime), Drizzle ORM, Stripe Connect (test mode), Mapbox GL, `motion`, Lenis, Zod, React Hook Form, Vitest, Playwright, pnpm. Deployed on Vercel.
