@@ -7,6 +7,21 @@ test.describe("homepage", () => {
     await expect(page.getByRole("form", { name: "Search housing" })).toBeVisible();
   });
 
+  test("header shows the wordmark followed by the frog mark", async ({ page }) => {
+    await page.goto("/");
+    const home = page.locator("header").getByRole("link", { name: "Lilypad home" });
+    await expect(home).toContainText("Lilypad");
+    const mark = home.locator("img");
+    await expect(mark).toBeVisible();
+    // Loaded, not a broken image, and placed after the name.
+    expect(await mark.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    const [word, frog] = await Promise.all([
+      home.getByText("Lilypad").boundingBox(),
+      mark.boundingBox(),
+    ]);
+    expect(frog!.x).toBeGreaterThan(word!.x + word!.width - 1);
+  });
+
   test("hero search stays inside the hero frame while scrolling", async ({ page }) => {
     await page.goto("/");
     const form = page.getByRole("form", { name: "Search housing" });
