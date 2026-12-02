@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STUDENT_LISTING_IMAGES } from "@/lib/images";
+import { GENERAL_LISTING_IMAGES, STUDENT_LISTING_IMAGES } from "@/lib/images";
 import {
   FEATURED_LISTINGS,
   SEED_AMENITIES,
@@ -27,7 +27,8 @@ const tenantUsernames = new Set(
   SEED_USERS.filter((u) => u.role === "tenant").map((u) => u.username),
 );
 const listingSlugs = new Set(SEED_LISTINGS.map((l) => l.slug));
-const imageIds = new Set(STUDENT_LISTING_IMAGES.map((i) => i.id));
+const studentIds = new Set(STUDENT_LISTING_IMAGES.map((i) => i.id));
+const generalIds = new Set(GENERAL_LISTING_IMAGES.map((i) => i.id));
 
 function isValidIsoDate(value: string) {
   if (!ISO_DATE.test(value)) return false;
@@ -342,18 +343,20 @@ describe("seed listings", () => {
     });
   });
 
-  it("uses only student placeholder photos, 3 to 5 each, with rotating covers", () => {
+  it("uses student photos, 3 to 5 each, with rotating covers; featured keep the originals", () => {
     for (const l of SEED_LISTINGS) {
       expect(l.photos.length).toBeGreaterThanOrEqual(3);
       expect(l.photos.length).toBeLessThanOrEqual(5);
       expect(uniqueCount(l.photos.map((p) => p.id))).toBe(l.photos.length);
-      for (const photo of l.photos) expect(imageIds.has(photo.id)).toBe(true);
+      const pool = l.featured ? generalIds : studentIds;
+      for (const photo of l.photos) expect(pool.has(photo.id)).toBe(true);
     }
     const covers = SEED_LISTINGS.map((l) => l.photos[0]?.id);
     // There are more listings than images, so covers repeat, but never on
-    // neighbouring cards and every image gets used as a cover somewhere.
+    // neighbouring cards and every student image gets used as a cover.
     for (let i = 1; i < covers.length; i += 1) expect(covers[i]).not.toBe(covers[i - 1]);
-    expect(uniqueCount(covers)).toBe(STUDENT_LISTING_IMAGES.length);
+    const studentCovers = SEED_LISTINGS.filter((l) => !l.featured).map((l) => l.photos[0]?.id);
+    expect(uniqueCount(studentCovers)).toBe(STUDENT_LISTING_IMAGES.length);
     // The first full rotation has fully distinct covers.
     const n = STUDENT_LISTING_IMAGES.length;
     expect(uniqueCount(covers.slice(0, n))).toBe(n);

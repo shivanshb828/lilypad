@@ -143,9 +143,11 @@ export const CITY_IMAGES: Record<string, PlaceholderImage> = {
   "champaign-urbana": { id: "1523217582562-09d0def993a6", alt: "Brick house with a porch" },
 };
 
-/** Hero and marketing imagery: campus, move-in, and students living together. */
+/** Marketing imagery: campus, move-in, and students living together. */
 export const MARKETING_IMAGES = {
-  hero: { id: "1576495199011-eb94736d05d6", alt: "Students walking across a campus lawn" },
+  // The homepage hero keeps the original photo.
+  hero: { id: "1512917774080-9991f1c4c750", alt: "Modern house with a garden at golden hour" },
+  campus: { id: "1576495199011-eb94736d05d6", alt: "Students walking across a campus lawn" },
   heroAlt: {
     id: "1772724317350-520faccb15e6",
     alt: "Students carrying boxes and luggage outside an apartment building",

@@ -1,4 +1,8 @@
-import { STUDENT_LISTING_IMAGES, type PlaceholderImage } from "@/lib/images";
+import {
+  GENERAL_LISTING_IMAGES,
+  STUDENT_LISTING_IMAGES,
+  type PlaceholderImage,
+} from "@/lib/images";
 import type { SeedListing } from "./types";
 
 /**
@@ -10,20 +14,21 @@ import type { SeedListing } from "./types";
  *
  * Photos rotate through STUDENT_LISTING_IMAGES with a stride of 7 (coprime
  * with the 39 images), so adjacent listings never share a cover and every
- * image is used as a cover.
+ * image is used as a cover. The six featured listings on the homepage keep
+ * their original photos from GENERAL_LISTING_IMAGES.
  */
 type ListingSource = Omit<SeedListing, "photos">;
 
 const SUMMER = ["summer_2027"];
 const SUMMER_AND_FALL = ["summer_2027", "fall_2027"];
 
-function photosFor(index: number, count: number): PlaceholderImage[] {
-  const total = STUDENT_LISTING_IMAGES.length;
+function photosFor(pool: PlaceholderImage[], index: number, count: number): PlaceholderImage[] {
+  const total = pool.length;
   const start = (index * 7) % total;
   const out: PlaceholderImage[] = [];
   for (let k = 0; k < count; k += 1) {
-    const photo = STUDENT_LISTING_IMAGES[(start + k) % total];
-    if (!photo) throw new Error(`STUDENT_LISTING_IMAGES has no entry at ${(start + k) % total}`);
+    const photo = pool[(start + k) % total];
+    if (!photo) throw new Error(`Photo pool has no entry at ${(start + k) % total}`);
     out.push(photo);
   }
   return out;
@@ -8972,5 +8977,7 @@ const LISTING_SOURCES: ListingSource[] = [
 
 export const SEED_LISTINGS: SeedListing[] = LISTING_SOURCES.map((listing, index) => ({
   ...listing,
-  photos: photosFor(index, listing.featured ? 5 : 3 + (index % 3)),
+  photos: listing.featured
+    ? photosFor(GENERAL_LISTING_IMAGES, index, 5)
+    : photosFor(STUDENT_LISTING_IMAGES, index, 3 + (index % 3)),
 }));
