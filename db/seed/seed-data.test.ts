@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LISTING_IMAGES } from "@/lib/images";
+import { STUDENT_LISTING_IMAGES } from "@/lib/images";
 import {
   FEATURED_LISTINGS,
   SEED_AMENITIES,
@@ -27,7 +27,7 @@ const tenantUsernames = new Set(
   SEED_USERS.filter((u) => u.role === "tenant").map((u) => u.username),
 );
 const listingSlugs = new Set(SEED_LISTINGS.map((l) => l.slug));
-const imageIds = new Set(LISTING_IMAGES.map((i) => i.id));
+const imageIds = new Set(STUDENT_LISTING_IMAGES.map((i) => i.id));
 
 function isValidIsoDate(value: string) {
   if (!ISO_DATE.test(value)) return false;
@@ -342,7 +342,7 @@ describe("seed listings", () => {
     });
   });
 
-  it("uses only placeholder photos from LISTING_IMAGES, 3 to 5 each, with rotating covers", () => {
+  it("uses only student placeholder photos, 3 to 5 each, with rotating covers", () => {
     for (const l of SEED_LISTINGS) {
       expect(l.photos.length).toBeGreaterThanOrEqual(3);
       expect(l.photos.length).toBeLessThanOrEqual(5);
@@ -353,9 +353,10 @@ describe("seed listings", () => {
     // There are more listings than images, so covers repeat, but never on
     // neighbouring cards and every image gets used as a cover somewhere.
     for (let i = 1; i < covers.length; i += 1) expect(covers[i]).not.toBe(covers[i - 1]);
-    expect(uniqueCount(covers)).toBe(LISTING_IMAGES.length);
-    // The first 40 keep their original, fully distinct covers.
-    expect(uniqueCount(covers.slice(0, 40))).toBe(40);
+    expect(uniqueCount(covers)).toBe(STUDENT_LISTING_IMAGES.length);
+    // The first full rotation has fully distinct covers.
+    const n = STUDENT_LISTING_IMAGES.length;
+    expect(uniqueCount(covers.slice(0, n))).toBe(n);
   });
 
   it("has ISO dates in order, mostly summer 2027", () => {

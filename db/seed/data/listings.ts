@@ -1,4 +1,4 @@
-import { LISTING_IMAGES, type PlaceholderImage } from "@/lib/images";
+import { STUDENT_LISTING_IMAGES, type PlaceholderImage } from "@/lib/images";
 import type { SeedListing } from "./types";
 
 /**
@@ -8,9 +8,9 @@ import type { SeedListing } from "./types";
  * real street names in each neighborhood with plausible numbers; coordinates
  * sit inside the neighborhood and are spread so map pins do not stack.
  *
- * Photos rotate through LISTING_IMAGES with a stride of 7 (coprime with the
- * 40 images), so adjacent listings never share a cover and every image is
- * used as a cover.
+ * Photos rotate through STUDENT_LISTING_IMAGES with a stride of 7 (coprime
+ * with the 39 images), so adjacent listings never share a cover and every
+ * image is used as a cover.
  */
 type ListingSource = Omit<SeedListing, "photos">;
 
@@ -18,12 +18,12 @@ const SUMMER = ["summer_2027"];
 const SUMMER_AND_FALL = ["summer_2027", "fall_2027"];
 
 function photosFor(index: number, count: number): PlaceholderImage[] {
-  const total = LISTING_IMAGES.length;
+  const total = STUDENT_LISTING_IMAGES.length;
   const start = (index * 7) % total;
   const out: PlaceholderImage[] = [];
   for (let k = 0; k < count; k += 1) {
-    const photo = LISTING_IMAGES[(start + k) % total];
-    if (!photo) throw new Error(`LISTING_IMAGES has no entry at ${(start + k) % total}`);
+    const photo = STUDENT_LISTING_IMAGES[(start + k) % total];
+    if (!photo) throw new Error(`STUDENT_LISTING_IMAGES has no entry at ${(start + k) % total}`);
     out.push(photo);
   }
   return out;

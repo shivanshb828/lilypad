@@ -14,8 +14,73 @@ export function unsplash(id: string, opts: { w?: number; q?: number } = {}) {
   return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=${q}`;
 }
 
-/** Interiors used for listing photos. Rotate through these for seed data. */
-export const LISTING_IMAGES: PlaceholderImage[] = [
+/**
+ * Student housing interiors: dorm-style bedrooms, desks, loft and bunk beds,
+ * small shared flats. Seed listings take every photo from this set so the
+ * catalog reads as student sublets.
+ */
+export const STUDENT_LISTING_IMAGES: PlaceholderImage[] = [
+  {
+    id: "1767258274212-bfe8c3ec50e0",
+    alt: "Student bedroom with a desk, posters, and a wall banner",
+  },
+  { id: "1504390747618-f9ea2a96c487", alt: "Dorm desk with a hutch, monitor, and laptop" },
+  { id: "1722942116153-ee3aa0fc2153", alt: "Loft bed over a desk in a small white room" },
+  { id: "1555854877-bab0e564b8d5", alt: "Metal bunk bed beside a bright window" },
+  { id: "1463620910506-d0458143143e", alt: "Bedroom with a desk and monitor by the window" },
+  { id: "1673970303139-72fafe11bc93", alt: "Small studio with a desk, a fridge, and a plant" },
+  { id: "1486304873000-235643847519", alt: "Compact room with a desk, wall shelves, and a guitar" },
+  { id: "1506664453913-f326aa81f54d", alt: "Single bed and a wooden desk in a sunlit room" },
+  { id: "1674162406360-df5ec5eb97e4", alt: "Study desk with a globe, an open book, and a radio" },
+  { id: "1787784543094-38d1ad52db3a", alt: "Metal bunk bed beside a desk and office chair" },
+  { id: "1522079185018-c7dfc98897c2", alt: "Twin bed with pillows under a window" },
+  {
+    id: "1769311484091-3f3dffeff5be",
+    alt: "Student room with a desk, a yellow chair, and luggage",
+  },
+  { id: "1555930112-0159bcdc3fe5", alt: "Desk with a laptop under a window next to a twin bed" },
+  { id: "1778835548903-4c22d991bec6", alt: "White desk with plants, a lamp, and a pinboard" },
+  {
+    id: "1530334580314-1e7a340426a0",
+    alt: "Narrow bedroom with a metal bed frame and blue sheets",
+  },
+  { id: "1772944780860-e99bd902d59a", alt: "Desk with a globe and a plant, two stools, and a fan" },
+  {
+    id: "1761323612470-b8de857169e1",
+    alt: "Desk and chair by a window with a lamp, next to a bed",
+  },
+  { id: "1535186696008-7cba739a3103", alt: "Small shared kitchen with a stove and open shelves" },
+  { id: "1628746234641-28eb583a51b4", alt: "Small bedroom with a twin bed, a desk, and a window" },
+  { id: "1774578341940-6b853bd43df5", alt: "Desk with framed prints and a plant" },
+  { id: "1564273795917-fe399b763988", alt: "Bed with string lights and a round mirror above it" },
+  { id: "1767800766055-1cdbd2e351b9", alt: "Shared room with two desks and two computer setups" },
+  { id: "1632119289059-793dd347950f", alt: "Bedroom with a desk, wall shelves, and a plant" },
+  { id: "1781249144056-ec397e444dfa", alt: "Single bed in a small room with a window" },
+  { id: "1774628876934-aefd2199f733", alt: "Desk with art supplies under a window" },
+  { id: "1571474039046-42bc4e7f4b98", alt: "Dorm desk with built-in shelves and a teal chair" },
+  { id: "1568495248636-6432b97bd949", alt: "Bed beside tall windows with a city view" },
+  { id: "1782898623015-ed31d9c01c7c", alt: "Corner desk with a white chair" },
+  { id: "1616486232086-81d47190669a", alt: "Bedroom with a gallery wall and an orange blanket" },
+  { id: "1776348065117-02285a905b0b", alt: "Studio with a desk, a bed, and a bookshelf" },
+  { id: "1552189864-e05b02af1697", alt: "Loft bedroom with brick walls and tall windows" },
+  { id: "1786886393825-a2aff98f5f0a", alt: "Bed beside a desk with a laptop" },
+  { id: "1509481799743-a6a536be8100", alt: "Small bedroom with string lights over the window" },
+  { id: "1758060215425-303300b1c7e2", alt: "Bright bedroom with a desk and a wall map" },
+  { id: "1709805619372-40de3f158e83", alt: "Room with wooden bunk beds and a window" },
+  {
+    id: "1787784543058-75c1da319238",
+    alt: "Bedroom with a desk chair and a potted plant by the window",
+  },
+  { id: "1499916078039-922301b0eb9b", alt: "Room with a reading chair and plants" },
+  { id: "1622429420441-60dd67f737a6", alt: "Bedroom with fairy lights and a soft throw" },
+  {
+    id: "1787784543209-99d811035313",
+    alt: "Bedroom with a teal quilt, an armchair, and a wooden desk",
+  },
+];
+
+/** General apartment interiors. Kept in the host photo library; seed data no longer uses them. */
+export const GENERAL_LISTING_IMAGES: PlaceholderImage[] = [
   {
     id: "1522708323590-d24dbb6b0267",
     alt: "Bright living room with large windows and a gray sofa",
@@ -61,6 +126,12 @@ export const LISTING_IMAGES: PlaceholderImage[] = [
   { id: "1524758631624-e2822e304c36", alt: "Living room with a wooden table" },
 ];
 
+/** Every listing photo, student set first. The host photo picker shows these in order. */
+export const LISTING_IMAGES: PlaceholderImage[] = [
+  ...STUDENT_LISTING_IMAGES,
+  ...GENERAL_LISTING_IMAGES,
+];
+
 /** Exteriors and neighborhoods for city pages and the hero. */
 export const CITY_IMAGES: Record<string, PlaceholderImage> = {
   "los-angeles": { id: "1580655653885-65763b2597d0", alt: "Los Angeles skyline at dusk" },
@@ -72,8 +143,30 @@ export const CITY_IMAGES: Record<string, PlaceholderImage> = {
   "champaign-urbana": { id: "1523217582562-09d0def993a6", alt: "Brick house with a porch" },
 };
 
-/** Hero and marketing imagery. */
+/** Hero and marketing imagery: campus, move-in, and students living together. */
 export const MARKETING_IMAGES = {
+  hero: { id: "1576495199011-eb94736d05d6", alt: "Students walking across a campus lawn" },
+  heroAlt: {
+    id: "1772724317350-520faccb15e6",
+    alt: "Students carrying boxes and luggage outside an apartment building",
+  },
+  protection: {
+    id: "1707903074794-e35472388c44",
+    alt: "Student with a backpack opening the door to their building",
+  },
+  employers: { id: "1497366216548-37526070297c", alt: "Office interior with people at desks" },
+  ponds: {
+    id: "1543269865-cbf427effbad",
+    alt: "Four friends planning around a table with a laptop",
+  },
+  building: {
+    id: "1774078618445-ca7f78a2d830",
+    alt: "Brick student apartment building with outdoor stairs",
+  },
+} satisfies Record<string, PlaceholderImage>;
+
+/** The original, non-student marketing imagery. Kept for reference and reuse. */
+export const GENERAL_MARKETING_IMAGES = {
   hero: { id: "1512917774080-9991f1c4c750", alt: "Modern house with a garden at golden hour" },
   heroAlt: { id: "1600585154340-be6161a56a0c", alt: "House exterior with a green lawn" },
   protection: { id: "1600596542815-ffad4c1539a9", alt: "Front door of a house" },

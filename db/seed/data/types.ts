@@ -87,7 +87,7 @@ export type SeedListing = {
   allowsGroups: boolean;
   /** amenity slugs from db/seed/data/amenities.ts */
   amenities: string[];
-  /** Entries from LISTING_IMAGES in lib/images.ts; first is the cover. */
+  /** Entries from STUDENT_LISTING_IMAGES in lib/images.ts; first is the cover. */
   photos: PlaceholderImage[];
   nearestUniversitySlug: string | null;
   /** Shown on the marketing homepage. Pick 6. */
