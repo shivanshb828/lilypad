@@ -38,13 +38,13 @@ describe("buildThreads", () => {
     const id = conversationIdForListing("2-bed-landfair-ave-westwood-balcony");
     const threads = buildThreads(
       [
-        msg(id, ME, "Hi Priya", "2026-12-01T10:00:00Z"),
-        msg(id, "priya_nair", "Hi back", "2026-12-01T10:00:02Z"),
+        msg(id, ME, "Hi Jason", "2026-12-01T10:00:00Z"),
+        msg(id, "jason", "Hi back", "2026-12-01T10:00:02Z"),
       ],
       ME,
     );
     const t = threads.find((x) => x.id === id);
-    expect(t?.hostUsername).toBe("priya_nair");
+    expect(t?.hostUsername).toBe("jason");
     expect(t?.subject).toBe("Furnished 2-bed on Landfair Ave with a balcony");
     expect(t?.messages.map((m) => m.from)).toEqual(["you", "host"]);
     expect(threads[0]?.id).toBe(id);
@@ -76,9 +76,9 @@ describe("cannedReply and preview", () => {
     const [t] = buildThreads([], ME, [], "2-bed-landfair-ave-westwood-balcony");
     const first = cannedReply(
       { ...t!, messages: [{ id: "a", from: "you", body: "x", at: "" }] },
-      "Priya",
+      "Jason",
     );
-    expect(first.startsWith("Hi, Priya here.")).toBe(true);
+    expect(first.startsWith("Hi, Jason here.")).toBe(true);
     const second = cannedReply(
       {
         ...t!,
@@ -88,9 +88,9 @@ describe("cannedReply and preview", () => {
           { id: "c", from: "you", body: "z", at: "" },
         ],
       },
-      "Priya",
+      "Jason",
     );
-    expect(second.startsWith("Hi, Priya here.")).toBe(false);
+    expect(second.startsWith("Hi, Jason here.")).toBe(false);
     expect(second).not.toBe(first);
   });
 

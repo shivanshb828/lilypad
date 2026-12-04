@@ -15,13 +15,13 @@ export const DEMO_CONVERSATIONS: DemoConversation[] = [
   {
     id: "conv_1",
     listingSlug: "sunny-3-bed-kelton-ave-westwood",
-    hostUsername: "maya_chen",
+    hostUsername: "abigail_hsu",
     subject: "Sunny 3-bed on Kelton Ave",
     messages: [
       {
         id: "m1",
         from: "you",
-        body: "Hi Maya. Three of us are interning at Tidewater on Wilshire from June 6 to August 29. Is the whole unit still open for those dates?",
+        body: "Hi Abigail. Three of us are interning at Tidewater on Wilshire from June 6 to August 29. Is the whole unit still open for those dates?",
         at: "2026-11-18T17:02:00Z",
       },
       {

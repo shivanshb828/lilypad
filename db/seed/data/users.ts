@@ -64,6 +64,30 @@ export const SEED_USERS: SeedUser[] = [
 
   // --- Hosts: Los Angeles -----------------------------------------------------
   {
+    username: "abigail_hsu",
+    email: "abigail.hsu@ucla.edu",
+    fullName: "Abigail Hsu",
+    role: "host",
+    universitySlug: "ucla",
+    companySlug: null,
+    gender: "woman",
+    bio: "UCLA student in cognitive science and business economics. Away for the summer, back in September.",
+    isEduVerified: true,
+    isInternVerified: false,
+  },
+  {
+    username: "jason",
+    email: "jason@ucla.edu",
+    fullName: "Jason",
+    role: "host",
+    universitySlug: "ucla",
+    companySlug: null,
+    gender: "man",
+    bio: "UCLA student in mathematics and economics. Away for the summer, back in September.",
+    isEduVerified: true,
+    isInternVerified: false,
+  },
+  {
     username: "maya_chen",
     email: "maya.chen@ucla.edu",
     fullName: "Maya Chen",

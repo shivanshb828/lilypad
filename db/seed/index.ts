@@ -803,10 +803,10 @@ const SEED_CONVERSATIONS: {
     messages: [
       {
         from: "arjun_mehta",
-        body: "Hi Maya, I am one of three Tidewater interns starting June 8. Is the Kelton place still open from June 12, and would you be okay with us moving in that weekend?",
+        body: "Hi Abigail, I am one of three Tidewater interns starting June 8. Is the Kelton place still open from June 12, and would you be okay with us moving in that weekend?",
       },
       {
-        from: "maya_chen",
+        from: "abigail_hsu",
         body: "Hi Arjun, yes it is open. The 12th works; I fly out on the 11th. Are all three of you verified through Tidewater? That makes the deposit side easier.",
       },
       {
@@ -814,7 +814,7 @@ const SEED_CONVERSATIONS: {
         body: "Two of us are verified and the third is finishing the invite today. Is the second parking spot usable, or is it tandem only?",
       },
       {
-        from: "maya_chen",
+        from: "abigail_hsu",
         body: "Tandem, so one car has to move for the other. Most summers the interns just alternate. Happy to do a video walkthrough this week if that helps.",
       },
     ],

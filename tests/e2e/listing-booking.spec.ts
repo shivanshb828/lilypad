@@ -53,7 +53,7 @@ test.describe("listing and booking", () => {
     await expect(main.getByText("Exact address shown after the host accepts")).toBeVisible();
     await expect(main.getByRole("region", { name: /Map of Westwood/ })).toBeVisible();
     await expect(main.getByRole("heading", { name: "More in Los Angeles" })).toBeVisible();
-    await expect(main.getByText("Hosted by Maya")).toBeVisible();
+    await expect(main.getByText("Hosted by Abigail")).toBeVisible();
     await expect(main.getByText("Verified student").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Show all photos" }).click();

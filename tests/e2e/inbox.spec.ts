@@ -72,19 +72,19 @@ test.describe("inbox", () => {
     await signInAsArjun(page);
     await page.goto("/inbox?listing=2-bed-landfair-ave-westwood-balcony");
     await expect(page.getByText("3 conversations")).toBeVisible();
-    await expect(page.getByText("Say hello to Priya")).toBeVisible();
+    await expect(page.getByText("Say hello to Jason")).toBeVisible();
     // Retry the fill until the composer has taken the value (Send enables); a fill that lands
     // while the thread is still settling can leave the DOM text ahead of React state.
     const send = page.getByRole("button", { name: "Send" });
     await expect(async () => {
       await page
-        .getByLabel("Message Priya")
-        .fill("Hi Priya, is the balcony shaded in the afternoon?");
+        .getByLabel("Message Jason")
+        .fill("Hi Jason, is the balcony shaded in the afternoon?");
       await expect(send).toBeEnabled({ timeout: 1_500 });
     }).toPass({ timeout: 20_000 });
     await send.click();
     await expect(page.getByRole("log").locator("li[data-from=host]").first()).toContainText(
-      "Hi, Priya here.",
+      "Hi, Jason here.",
       { timeout: 6_000 },
     );
 

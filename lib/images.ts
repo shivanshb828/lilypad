@@ -1,14 +1,17 @@
 /**
- * Placeholder photography. Every image in the app comes from this file so the
- * swap to real photos is one edit. All IDs were verified to resolve on
- * images.unsplash.com at scaffold time.
+ * Photography. Every image in the app comes from this file so the swap to real
+ * photos is one edit. Unsplash IDs were verified to resolve on
+ * images.unsplash.com at scaffold time. Real photos from Lilypad hosts live in
+ * public/photos and use their public path ("/photos/...") as the id.
  *
- * Use `unsplash(id, { w })` for a sized URL. next/image remote patterns allow
- * images.unsplash.com (see next.config.ts).
+ * Use `unsplash(id, { w })` for a sized URL; a local path is returned as is and
+ * next/image sizes it. next/image remote patterns allow images.unsplash.com
+ * (see next.config.ts).
  */
 export type PlaceholderImage = { id: string; alt: string };
 
 export function unsplash(id: string, opts: { w?: number; q?: number } = {}) {
+  if (id.startsWith("/")) return id;
   const w = opts.w ?? 1600;
   const q = opts.q ?? 80;
   return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=${q}`;
@@ -125,6 +128,31 @@ export const GENERAL_LISTING_IMAGES: PlaceholderImage[] = [
   { id: "1444723121867-7a241cacace9", alt: "Living room with a plant and sofa" },
   { id: "1524758631624-e2822e304c36", alt: "Living room with a wooden table" },
 ];
+
+/**
+ * Real photos of real student apartments, keyed by listing slug. They lead
+ * that listing's gallery; stock photos fill the rest.
+ */
+export const HOST_LISTING_PHOTOS: Record<string, PlaceholderImage[]> = {
+  // Abigail Hsu's apartment in Westwood.
+  "sunny-3-bed-kelton-ave-westwood": [
+    {
+      id: "/photos/abigail-hsu-dining-room.jpg",
+      alt: "Dining area with a wood table, gray chairs, and a tall bookshelf",
+    },
+    {
+      id: "/photos/abigail-hsu-living-room.jpg",
+      alt: "Living room with a gray sectional, a round rug, and a sliding door to the patio",
+    },
+  ],
+  // Jason's apartment in Westwood.
+  "2-bed-landfair-ave-westwood-balcony": [
+    {
+      id: "/photos/jason-living-room.jpg",
+      alt: "Living room on a rainy day, with an arched window over a sliding door to the balcony and a lit rattan lamp",
+    },
+  ],
+};
 
 /** Every listing photo, student set first. The host photo picker shows these in order. */
 export const LISTING_IMAGES: PlaceholderImage[] = [

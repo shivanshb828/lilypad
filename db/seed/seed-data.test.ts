@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GENERAL_LISTING_IMAGES, STUDENT_LISTING_IMAGES } from "@/lib/images";
+import { GENERAL_LISTING_IMAGES, HOST_LISTING_PHOTOS, STUDENT_LISTING_IMAGES } from "@/lib/images";
 import {
   FEATURED_LISTINGS,
   SEED_AMENITIES,
@@ -348,8 +348,10 @@ describe("seed listings", () => {
       expect(l.photos.length).toBeGreaterThanOrEqual(3);
       expect(l.photos.length).toBeLessThanOrEqual(5);
       expect(uniqueCount(l.photos.map((p) => p.id))).toBe(l.photos.length);
+      const real = HOST_LISTING_PHOTOS[l.slug] ?? [];
+      expect(l.photos.slice(0, real.length)).toEqual(real);
       const pool = l.featured ? generalIds : studentIds;
-      for (const photo of l.photos) expect(pool.has(photo.id)).toBe(true);
+      for (const photo of l.photos.slice(real.length)) expect(pool.has(photo.id)).toBe(true);
     }
     const covers = SEED_LISTINGS.map((l) => l.photos[0]?.id);
     // There are more listings than images, so covers repeat, but never on

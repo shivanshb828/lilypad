@@ -1,5 +1,6 @@
 import {
   GENERAL_LISTING_IMAGES,
+  HOST_LISTING_PHOTOS,
   STUDENT_LISTING_IMAGES,
   type PlaceholderImage,
 } from "@/lib/images";
@@ -15,7 +16,9 @@ import type { SeedListing } from "./types";
  * Photos rotate through STUDENT_LISTING_IMAGES with a stride of 7 (coprime
  * with the 39 images), so adjacent listings never share a cover and every
  * image is used as a cover. The six featured listings on the homepage keep
- * their original photos from GENERAL_LISTING_IMAGES.
+ * their original photos from GENERAL_LISTING_IMAGES. A listing with real host
+ * photos in HOST_LISTING_PHOTOS shows those first and fills the rest from its
+ * usual pool.
  */
 type ListingSource = Omit<SeedListing, "photos">;
 
@@ -42,8 +45,8 @@ const LISTING_SOURCES: ListingSource[] = [
     slug: "sunny-3-bed-kelton-ave-westwood",
     title: "Sunny 3-bed on Kelton Ave, 8 min walk to UCLA",
     description:
-      "Top-floor 3-bedroom, 2-bath with a west-facing living room and a full kitchen. Each room has a queen bed, desk, and closet; the unit comes with in-unit laundry and two tandem parking spots. I am a UCLA econ student heading home for the summer, and the building is mostly other students. Ralphs and the 720 Wilshire bus are a 6-minute walk, and the Tidewater office on Wilshire is 12 minutes on foot.",
-    hostUsername: "maya_chen",
+      "3-bedroom, 2-bath with a living room that opens onto a private patio, a dining room, and a full kitchen. Each room has a queen bed, desk, and closet; the unit comes with in-unit laundry and two tandem parking spots. I am a UCLA student in cognitive science and business economics, away for the summer, and the building is mostly other students. Ralphs and the 720 Wilshire bus are a 6-minute walk, and the Tidewater office on Wilshire is 12 minutes on foot.",
+    hostUsername: "abigail_hsu",
     citySlug: "los-angeles",
     neighborhood: "Westwood",
     addressLine1: "527 Kelton Ave",
@@ -116,8 +119,8 @@ const LISTING_SOURCES: ListingSource[] = [
     slug: "2-bed-landfair-ave-westwood-balcony",
     title: "Furnished 2-bed on Landfair Ave with a balcony",
     description:
-      "Second-floor 2-bedroom, 1-bath with a balcony that looks over Landfair toward the hills. Both rooms have queen beds and desks; the living room has a sofa, dining table for four, and a TV. In-unit washer and dryer, central air, and one covered parking spot. I am a master's student interning in Seattle and the lease runs through September, so dates are flexible on the back end.",
-    hostUsername: "priya_nair",
+      "Second-floor 2-bedroom, 1-bath with a balcony that looks over Landfair toward the hills. Both rooms have queen beds and desks; the living room has a sofa, dining table for four, and a TV. In-unit washer and dryer, central air, and one covered parking spot. I am a UCLA student in mathematics and economics, away for the summer, and the lease runs through September, so dates are flexible on the back end.",
+    hostUsername: "jason",
     citySlug: "los-angeles",
     neighborhood: "Westwood",
     addressLine1: "540 Landfair Ave",
@@ -8975,9 +8978,10 @@ const LISTING_SOURCES: ListingSource[] = [
   },
 ];
 
-export const SEED_LISTINGS: SeedListing[] = LISTING_SOURCES.map((listing, index) => ({
-  ...listing,
-  photos: listing.featured
+export const SEED_LISTINGS: SeedListing[] = LISTING_SOURCES.map((listing, index) => {
+  const stock = listing.featured
     ? photosFor(GENERAL_LISTING_IMAGES, index, 5)
-    : photosFor(STUDENT_LISTING_IMAGES, index, 3 + (index % 3)),
-}));
+    : photosFor(STUDENT_LISTING_IMAGES, index, 3 + (index % 3));
+  const real = HOST_LISTING_PHOTOS[listing.slug] ?? [];
+  return { ...listing, photos: [...real, ...stock].slice(0, Math.max(stock.length, real.length)) };
+});

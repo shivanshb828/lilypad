@@ -14,18 +14,29 @@ const MAYA = {
   universitySlug: "ucla",
 };
 
+const ABIGAIL = {
+  ...MAYA,
+  userId: "abigail_hsu",
+  email: "abigail.hsu@ucla.edu",
+  fullName: "Abigail Hsu",
+};
+
 /**
  * /login is not built yet, so each test seeds the session directly in
  * localStorage before the first navigation.
  */
 async function signInAsMaya(page: Page) {
+  await signInAs(page, MAYA);
+}
+
+async function signInAs(page: Page, user: typeof MAYA) {
   await page.addInitScript(
     ({ key, session }) => {
       if (!window.localStorage.getItem(key)) {
         window.localStorage.setItem(key, JSON.stringify({ session }));
       }
     },
-    { key: STORAGE_KEY, session: MAYA },
+    { key: STORAGE_KEY, session: user },
   );
 }
 
@@ -209,7 +220,7 @@ test.describe("host listing flow", () => {
 
   test("edits a seed listing and the dashboard shows the edited copy", async ({ page }) => {
     test.setTimeout(90_000);
-    await signInAsMaya(page);
+    await signInAs(page, ABIGAIL);
     await page.goto("/host/listings/sunny-3-bed-kelton-ave-westwood/edit");
     await expect(page.getByLabel("Title")).toHaveValue(
       "Sunny 3-bed on Kelton Ave, 8 min walk to UCLA",
